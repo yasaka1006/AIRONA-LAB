@@ -137,6 +137,8 @@ function AppRoutes() {
               element={LOCALIZED_ROUTE_ELEMENTS[localizedPath]}
             />
           ))}
+          {/* /monhan は幅広レイアウト用の別 Routes で描画する */}
+          <Route path="/monhan" element={null} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

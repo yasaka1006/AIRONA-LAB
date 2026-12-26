@@ -4,6 +4,7 @@ import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import RankingAddButton from './RankingAddButton';
 import QuizPageNav from './QuizPageNav';
 import { useSpaceStartRetry } from './useSpaceStartRetry';
+import { useQuizLeaveGuard } from './useQuizLeaveGuard';
 
 const svgModules = import.meta.glob('../minigames/maps/*.svg', { query: '?raw', import: 'default' });
 const dataModules = import.meta.glob('../minigames/data/*.json');
@@ -52,6 +53,7 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
     const intervalRef = useRef(null);
     const hideTimeoutRef = useRef(null);
     const containerRef = useRef(null);
+    const inputRef = useRef(null);
     const transformRef = useRef(null);
     const mapScaleTimerRef = useRef(null);
     const panInertiaRef = useRef(null);
@@ -179,6 +181,10 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
     const isPlaying = isGameStarted && !isCleared && !isSurrendered;
     useEffect(() => {
         if (!isPlaying) return;
+        inputRef.current?.focus();
+    }, [isPlaying]);
+    useEffect(() => {
+        if (!isPlaying) return;
 
         const handleBeforeUnload = (e) => {
             e.preventDefault();
@@ -187,6 +193,7 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
         window.addEventListener('beforeunload', handleBeforeUnload);
         return () => window.removeEventListener('beforeunload', handleBeforeUnload);
     }, [isPlaying]);
+    const leaveGuardModal = useQuizLeaveGuard(isPlaying);
 
     // Twitter共有URL（シンプルなaタグ用・クリア時と降参時で文言を切り替え）
     const twitterShareUrl = useMemo(() => {
@@ -1502,6 +1509,7 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
 
     return (
         <>
+            {leaveGuardModal}
             {/* 降参確認モーダル */}
             {showSurrenderModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
@@ -1579,7 +1587,7 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
                 {/* 地図エリア */}
                 <div
                     ref={containerRef}
-                    className={`relative w-full mx-auto my-5 rounded-2xl overflow-hidden shadow-2xl border border-slate-300/50 ${isWide ? 'aspect-square bg-[#CAEEFB] md:aspect-[1280/720] md:bg-[linear-gradient(135deg,#f0f9ff_0%,#e0f2fe_50%,#dbeafe_100%)]' : 'max-w-[640px] aspect-square'}`}
+                    className={`relative w-full mx-auto mt-5 mb-2 rounded-2xl overflow-hidden shadow-2xl border border-slate-300/50 ${isWide ? 'aspect-square bg-[#CAEEFB] md:aspect-[1280/720] md:bg-[linear-gradient(135deg,#f0f9ff_0%,#e0f2fe_50%,#dbeafe_100%)]' : 'max-w-[640px] aspect-square'}`}
                     style={{
                         background: isWide ? undefined : 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%)',
                         boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.5)'
@@ -1695,10 +1703,11 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
                 </div>
 
                 {/* 操作・統計エリア */}
-                <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t pt-5">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                     {/* 入力欄 */}
                     <div className="flex gap-2 w-full max-w-full md:max-w-md px-2 md:px-0">
                         <input
+                            ref={inputRef}
                             type="text"
                             placeholder={isSurrendered || isCleared ? "再挑戦は右のボタンを押してね" : isGameStarted ? "入力してEnterを押してね" : "開始を押してね"}
                             className="border-2 border-slate-300 rounded-lg px-4 py-2 grow focus:outline-none focus:border-blue-500 min-w-0"

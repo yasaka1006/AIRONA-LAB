@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
-import { useBlocker } from 'react-router-dom';
 import Timer from '../assets/Timer';
 import RankingAddButton from '../assets/RankingAddButton';
 import QuizPageNav from '../assets/QuizPageNav';
 import { useSpaceStartRetry } from '../assets/useSpaceStartRetry';
+import { useQuizLeaveGuard } from '../assets/useQuizLeaveGuard';
 
 const gameid = 'element';
 
@@ -211,6 +211,7 @@ const Element = () => {
   const isStarted = status === 'started';
   const isCleared = status === 'cleared';
   const isSurrendered = status === 'surrendered';
+  const leaveGuardModal = useQuizLeaveGuard(isStarted);
 
   const playSound = (soundRef) => {
     soundRef.current.currentTime = 0;
@@ -356,6 +357,7 @@ const Element = () => {
 
   return (
     <>
+      {leaveGuardModal}
       <section className="w-full max-w-full overflow-x-auto my-3 bg-white rounded-lg shadow mx-auto relative px-2 pt-3 md:px-4 md:pt-4">
         <QuizPageNav
           gameid={gameid}

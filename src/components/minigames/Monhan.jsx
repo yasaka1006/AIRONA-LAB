@@ -3,6 +3,7 @@ import Timer from '../assets/Timer';
 import RankingAddButton from '../assets/RankingAddButton';
 import QuizPageNav from '../assets/QuizPageNav';
 import { useSpaceStartRetry } from '../assets/useSpaceStartRetry';
+import { useQuizLeaveGuard } from '../assets/useQuizLeaveGuard';
 
 const gameid = 'monhan';
 
@@ -264,6 +265,7 @@ const Monhan = () => {
   const shareSurrenderText = `モンハン歴代モンスター144種に挑戦しました！\n経過時間: ${formatTime(currentTime)}\n正答数: ${answeredIds.length}/144\n\n#AIRONALAB`;
 
   const isPlaying = status === 'playing';
+  const leaveGuardModal = useQuizLeaveGuard(isPlaying);
   const isCleared = status === 'cleared';
   const isSurrendered = status === 'surrendered';
   const shareHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(isCleared ? shareClearText : shareSurrenderText)}&url=${encodeURIComponent(pageUrl)}`;
@@ -311,6 +313,7 @@ const Monhan = () => {
 
   return (
     <main className="w-full max-w-full min-w-0 my-4 space-y-3 p-3 sm:p-4 rounded-xl shadow-lg overflow-x-clip bg-gradient-to-br from-sky-50 via-slate-50 to-stone-200 relative">
+      {leaveGuardModal}
 
       <QuizPageNav
         gameid={gameid}
