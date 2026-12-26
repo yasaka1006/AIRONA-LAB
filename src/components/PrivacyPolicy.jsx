@@ -4,68 +4,76 @@ const PrivacyPolicy = () => {
   const { t, path } = useSiteLocale();
 
   return (
-    <main className="my-4 space-y-4 md:mx-30 lg:mx-48">
-      <div className="bg-white py-8 px-4 md:px-25 rounded-xl shadow-lg">
-        <h2 className="text-2xl md:text-3xl font-bold text-center text-slate-800 mb-8">
-          {t('pages.privacy.tabbeastTitle')}
-        </h2>
-        <p className="text-slate-600 text-sm md:text-base leading-relaxed space-y-2">
-          {t('pages.privacy.tabbeastBody')}
-          <a href={path('/legal/terms')} className="text-blue-600 hover:text-blue-800 underline mx-1">
-            {t('pages.privacy.termsLink')}
-          </a>
-          {t('pages.privacy.and')}
-          <a href={path('/legal/tokushoho')} className="text-blue-600 hover:text-blue-800 underline mx-1">
-            {t('pages.privacy.tokushohoLink')}
-          </a>
-          {t('pages.privacy.referSuffix')}
+    <main className="flex flex-col py-6 md:py-10">
+      <header className="border-b border-[#161513]/15 pb-7 md:pb-8">
+        <p className="text-[12px] font-medium tracking-[0.28em] text-[#8a8478] md:text-[13px]">
+          POLICY
         </p>
-      </div>
-
-      <div className="bg-white py-8 px-4 md:px-25 rounded-xl shadow-lg">
-        <h2 className="text-2xl md:text-3xl font-bold text-center text-slate-800 mb-8">
+        <h1 className="mt-2 text-[32px] font-black leading-none tracking-[-0.04em] md:text-[48px]">
           {t('pages.privacy.policyTitle')}
-        </h2>
-        <h3 className="text-xl font-bold text-slate-800 mb-4 text-center">
-          {t('pages.privacy.affiliateTitle')}
-        </h3>
-        <p className="text-slate-600 text-sm md:text-base">
-          {t('pages.privacy.affiliateBody1')}
-          <br />
-          {t('pages.privacy.affiliateBody2')}
-          <br />
-          {t('pages.privacy.affiliateBody3')}
-          <br />
-          {t('pages.privacy.affiliateBody4Prefix')}
-          <a
-            href="https://myadcenter.google.com/home?sasb=true&ref=ad-settings"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-800"
-          >
-            {t('pages.privacy.affiliateBody4Link')}
-          </a>
-          {t('pages.privacy.affiliateBody4Suffix')}
-        </p>
-      </div>
+        </h1>
+      </header>
 
-      <div className="bg-white py-8 px-4 md:px-25 rounded-xl shadow-lg">
-        <h2 className="text-2xl md:text-3xl font-bold text-center text-slate-800 mb-8">
-          {t('pages.privacy.disclaimerTitle')}
-        </h2>
-        <p className="text-slate-600 text-sm md:text-base">
-          {t('pages.privacy.disclaimerBody1')}
-          <br />
-          {t('pages.privacy.disclaimerBody2')}
-          <br />
-          {t('pages.privacy.disclaimerBody3')}
-          <br />
-          {t('pages.privacy.disclaimerBody4')}
-          <br />
-          {t('pages.privacy.disclaimerBody5')}
-          <br />
-          {t('pages.privacy.disclaimerBody6')}
-        </p>
+      <div className="mx-auto w-full max-w-3xl space-y-12 py-10">
+        <section>
+          <h2 className="text-[20px] font-black tracking-tight md:text-[24px]">
+            {t('pages.privacy.tabbeastTitle')}
+          </h2>
+          <p className="mt-4 text-[14px] leading-relaxed text-[#4d4942] md:text-[15px]">
+            {t('pages.privacy.tabbeastBody')}
+            <a href={path('/legal/terms')} className="mx-1 underline hover:text-[#161513]">
+              {t('pages.privacy.termsLink')}
+            </a>
+            {t('pages.privacy.and')}
+            <a href={path('/legal/tokushoho')} className="mx-1 underline hover:text-[#161513]">
+              {t('pages.privacy.tokushohoLink')}
+            </a>
+            {t('pages.privacy.referSuffix')}
+          </p>
+        </section>
+
+        <section className="border-t border-[#161513]/12 pt-10">
+          <h2 className="text-[20px] font-black tracking-tight md:text-[24px]">
+            {t('pages.privacy.affiliateTitle')}
+          </h2>
+          <p className="mt-4 text-[14px] leading-relaxed text-[#4d4942] md:text-[15px]">
+            {t('pages.privacy.affiliateBody1')}
+            <br />
+            {t('pages.privacy.affiliateBody2')}
+            <br />
+            {t('pages.privacy.affiliateBody3')}
+            <br />
+            {t('pages.privacy.affiliateBody4Prefix')}
+            <a
+              href="https://myadcenter.google.com/home?sasb=true&ref=ad-settings"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-[#161513]"
+            >
+              {t('pages.privacy.affiliateBody4Link')}
+            </a>
+            {t('pages.privacy.affiliateBody4Suffix')}
+          </p>
+        </section>
+
+        <section className="border-t border-[#161513]/12 pt-10">
+          <h2 className="text-[20px] font-black tracking-tight md:text-[24px]">
+            {t('pages.privacy.disclaimerTitle')}
+          </h2>
+          <p className="mt-4 text-[14px] leading-relaxed text-[#4d4942] md:text-[15px]">
+            {t('pages.privacy.disclaimerBody1')}
+            <br />
+            {t('pages.privacy.disclaimerBody2')}
+            <br />
+            {t('pages.privacy.disclaimerBody3')}
+            <br />
+            {t('pages.privacy.disclaimerBody4')}
+            <br />
+            {t('pages.privacy.disclaimerBody5')}
+            <br />
+            {t('pages.privacy.disclaimerBody6')}
+          </p>
+        </section>
       </div>
     </main>
   );

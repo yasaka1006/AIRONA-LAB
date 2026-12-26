@@ -88,14 +88,14 @@ function PastVersionPicker({ id, label, versions, channel, busy, busyAction, onD
   const actionKey = `tabbeast_full:past:${channel}:${version}`;
   return (
     <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-2">
-      <label className="text-xs font-bold text-slate-600 shrink-0" htmlFor={id}>
+      <label className="text-xs font-medium text-[#4d4942] shrink-0" htmlFor={id}>
         {label}
       </label>
       <select
         id={id}
         value={version}
         onChange={(event) => setVersion(event.target.value)}
-        className="min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800"
+        className="min-w-0 border border-[#161513]/20 bg-[#f7f4ec] px-3 py-2 text-sm text-[#161513]"
       >
         <option value="">{t('pages.mypage.pastWindowsPlaceholder')}</option>
         {versions.map((item) => (
@@ -108,7 +108,7 @@ function PastVersionPicker({ id, label, versions, channel, busy, busyAction, onD
         type="button"
         disabled={busy || !version}
         onClick={() => onDownload(channel, actionKey, version)}
-        className="bg-gradient-to-r from-slate-400 to-slate-600 text-white px-5 py-2 rounded-full cursor-pointer hover:from-slate-300 hover:to-slate-500 disabled:opacity-60 disabled:cursor-not-allowed text-sm"
+        className="border border-[#161513]/20 bg-[#ddd8cc] px-5 py-2 text-sm text-[#161513] cursor-pointer hover:bg-[#d0cabd] disabled:opacity-60 disabled:cursor-not-allowed"
       >
         {busyAction === actionKey
           ? t('common.preparing')
@@ -249,17 +249,18 @@ const Mypage = () => {
   };
 
   return (
-    <main className="my-8 mx-1">
+    <main className="flex flex-col py-6 md:py-10">
       <section
-        className={`bg-white border border-slate-200 rounded-xl p-6 md:px-8 md:py-8 shadow-sm ${
+        className={`border border-[#161513]/14 bg-[#f7f4ec] p-6 md:px-8 md:py-8 ${
           me ? 'w-full' : 'max-w-md mx-auto w-full'
         }`}
       >
-        <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 mb-2">
+        <p className="text-[12px] font-medium tracking-[0.28em] text-[#8a8478]">ACCOUNT</p>
+        <h1 className="mt-2 text-2xl md:text-3xl font-black tracking-tight mb-2">
           {me ? (
             <>
               {t('pages.mypage.title')}
-              <span className="ml-2 text-sm md:text-base font-normal text-slate-500">
+              <span className="ml-2 text-sm md:text-base font-normal text-[#4d4942]">
                 - {me.email}
               </span>
             </>
@@ -267,7 +268,7 @@ const Mypage = () => {
             t('pages.mypage.loginTitle')
           )}
         </h1>
-        <p className="text-sm text-slate-500 mb-6">
+        <p className="text-sm text-[#4d4942] mb-6">
           {me ? t('pages.mypage.loggedInSubtitle') : t('pages.mypage.loginSubtitle')}
           {!me ? (
             <>
@@ -282,18 +283,18 @@ const Mypage = () => {
         </p>
 
         {error ? (
-          <p className="mb-4 text-sm text-red-600 bg-red-50 border border-red-100 rounded-md px-3 py-2">
+          <p className="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 px-3 py-2">
             {error}
           </p>
         ) : null}
         {notice ? (
-          <p className="mb-4 text-sm text-slate-700 bg-slate-100 rounded-md px-3 py-2">
+          <p className="mb-4 text-sm text-[#161513] bg-lab-bg border border-[#161513]/12 px-3 py-2">
             {notice}
           </p>
         ) : null}
 
         {me === undefined ? (
-          <p className="text-slate-500 font-bold">{t('common.loading')}</p>
+          <p className="text-[#4d4942]">{t('common.loading')}</p>
         ) : me === null ? (
           <div className="flex flex-col gap-5">
             {googleAvailable ? (
@@ -301,13 +302,13 @@ const Mypage = () => {
                 type="button"
                 onClick={onGoogle}
                 disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-3 bg-slate-800 text-white px-6 py-3 rounded-full cursor-pointer hover:bg-slate-700 disabled:opacity-60 font-bold"
+                className="w-full inline-flex items-center justify-center gap-3 bg-[#161513] text-[#f7f4ec] px-6 py-3 cursor-pointer hover:bg-[#2a2824] disabled:opacity-60 font-medium"
               >
                 {busy ? (
                   t('pages.mypage.redirecting')
                 ) : (
                   <>
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white">
+                    <span className="inline-flex h-7 w-7 items-center justify-center bg-white">
                       <GoogleMark className="h-4 w-4" />
                     </span>
                     {t('pages.mypage.googleContinue')}
@@ -315,30 +316,31 @@ const Mypage = () => {
                 )}
               </button>
             ) : null}
-            <div className="relative text-center text-xs text-slate-400">
-              <span className="bg-white px-2 relative z-10">{t('common.or')}</span>
-              <span className="absolute left-0 right-0 top-1/2 border-t border-slate-200 -z-0" />
+            <div className="flex items-center gap-3 text-xs text-[#8a8478]">
+              <span className="h-px flex-1 bg-[#161513]/12" />
+              <span>{t('common.or')}</span>
+              <span className="h-px flex-1 bg-[#161513]/12" />
             </div>
             <form onSubmit={onMagicLink} className="flex flex-col gap-3">
-              <label className="text-sm font-bold text-slate-600">
+              <label className="text-sm font-medium text-[#161513]">
                 {t('pages.mypage.magicLinkLabel')}
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-base font-normal text-slate-800"
+                  className="mt-2 w-full border border-[#161513]/20 bg-[#f7f4ec] px-3 py-2 text-base font-normal text-[#161513]"
                   placeholder="user@example.com"
                   autoComplete="email"
                 />
               </label>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-[#4d4942] leading-relaxed">
                 {t('pages.mypage.magicLinkNote')}
               </p>
               <button
                 type="submit"
                 disabled={busy}
-                className="border border-slate-300 text-slate-800 px-6 py-2 rounded-full cursor-pointer hover:bg-slate-50 disabled:opacity-60"
+                className="border border-[#161513]/20 text-[#161513] px-6 py-2 cursor-pointer hover:bg-[#161513]/[0.04] disabled:opacity-60"
               >
                 {busy ? t('common.sending') : t('pages.mypage.magicLinkSubmit')}
               </button>
@@ -347,24 +349,24 @@ const Mypage = () => {
         ) : (
           <div className="flex flex-col gap-8">
             <section className="flex flex-col gap-4">
-              <h2 className="text-lg font-extrabold text-slate-800">
+              <h2 className="text-lg font-black">
                 {t('pages.mypage.ownedTitle')}
               </h2>
 
               {products.length === 0 ? (
-                <div className="flex flex-col gap-3 rounded-lg border border-dashed border-slate-200 px-4 py-5">
-                  <p className="text-sm text-slate-600">{t('pages.mypage.noProducts')}</p>
+                <div className="flex flex-col gap-3 border border-dashed border-[#161513]/20 px-4 py-5">
+                  <p className="text-sm text-[#4d4942]">{t('pages.mypage.noProducts')}</p>
                 </div>
               ) : (
                 <ul className="flex flex-col gap-4">
                   {products.map((product) => (
                     <li
                       key={product.id}
-                      className="rounded-lg border border-slate-200 px-4 py-4"
+                      className="border border-[#161513]/14 px-4 py-4"
                     >
                       <div className="flex flex-col gap-3">
                         <div>
-                          <p className="flex items-center gap-2 text-base font-extrabold text-slate-800">
+                          <p className="flex items-center gap-2 text-base font-black">
                             {product.id === 'tabbeast_full' ? (
                               <img
                                 src="/tabbeast/appIcon.SVG"
@@ -375,7 +377,7 @@ const Mypage = () => {
                             {product.name}
                           </p>
                           {product.description ? (
-                            <p className="text-xs text-slate-500 mt-1">
+                            <p className="text-xs text-[#4d4942] mt-1">
                               {product.description}
                             </p>
                           ) : null}
@@ -395,7 +397,7 @@ const Mypage = () => {
                                   type="button"
                                   onClick={() => onDownload(action.channel, actionKey)}
                                   disabled={busy}
-                                  className="bg-gradient-to-r from-teal-500 to-teal-700 text-white px-5 py-2 rounded-full cursor-pointer hover:from-teal-400 hover:to-teal-600 disabled:opacity-60 text-sm"
+                                  className="bg-[#161513] text-[#f7f4ec] px-5 py-2 cursor-pointer hover:bg-[#2a2824] disabled:opacity-60 text-sm"
                                 >
                                   {busyAction === actionKey
                                     ? t('common.preparing')
@@ -409,7 +411,7 @@ const Mypage = () => {
                               <a
                                 key={actionKey}
                                 href={action.href}
-                                className="inline-flex justify-center bg-gradient-to-r from-teal-500 to-teal-700 text-white px-5 py-2 rounded-full hover:from-teal-400 hover:to-teal-600 text-sm"
+                                className="inline-flex justify-center bg-[#161513] text-[#f7f4ec] px-5 py-2 hover:bg-[#2a2824] text-sm"
                               >
                                 {version ? `${action.label} (${version})` : action.label}
                               </a>
@@ -442,13 +444,13 @@ const Mypage = () => {
                         ) : null}
                         {product.id === 'tabbeast_full' ? (
                           <>
-                            <p className="text-xs text-slate-500 leading-relaxed">
+                            <p className="text-xs text-[#4d4942] leading-relaxed">
                               {t('pages.mypage.smartScreenNote')}
                             </p>
                             <p>
                               <Link
                                 to={path('/tabbeast/contact')}
-                                className="text-sm text-slate-700 underline"
+                                className="text-sm text-[#161513] underline"
                               >
                                 {t('common.contact')}
                               </Link>
@@ -462,13 +464,13 @@ const Mypage = () => {
               )}
             </section>
 
-            <section className="border-t border-slate-100 pt-6 flex flex-col gap-3">
-              <h2 className="text-lg font-extrabold text-slate-800">
+            <section className="border-t border-[#161513]/12 pt-6 flex flex-col gap-3">
+              <h2 className="text-lg font-black">
                 {t('pages.mypage.settingsTitle')}
               </h2>
               <Link
                 to={path('/mypage/email')}
-                className="self-start text-sm text-slate-700 underline"
+                className="self-start text-sm text-[#161513] underline"
               >
                 {t('nav.changeEmail')}
               </Link>
@@ -478,7 +480,7 @@ const Mypage = () => {
               type="button"
               onClick={onLogout}
               disabled={busy}
-              className="self-start text-sm text-slate-500 underline cursor-pointer disabled:opacity-60"
+              className="self-start text-sm text-[#4d4942] underline cursor-pointer disabled:opacity-60"
             >
               {t('nav.logout')}
             </button>

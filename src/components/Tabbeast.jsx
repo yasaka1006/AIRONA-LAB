@@ -380,7 +380,17 @@ const DemoButtons = ({ demoWin, demoMac, demoWeb, t }) => (
         <span className="leading-none">{t('pages.tabbeast.purchaseDemoMac')}</span>
         <DownloadIcon className="h-4 w-4" />
       </a>
-    ) : null}
+    ) : (
+      <button
+        type="button"
+        disabled
+        className="inline-flex h-11 w-full md:w-auto md:flex-1 whitespace-nowrap items-center justify-center gap-2 bg-gradient-to-r from-slate-200 to-slate-400 text-slate-700 text-sm font-bold px-4 rounded-full cursor-not-allowed shadow-md leading-none"
+        title={t('pages.tabbeast.purchaseDemoMacTitle')}
+      >
+        <span className="leading-none">{t('pages.tabbeast.purchaseDemoMac')}</span>
+        <DownloadIcon className="h-4 w-4" />
+      </button>
+    )}
     {demoWeb ? (
       <a
         href={demoWeb}
@@ -428,12 +438,7 @@ const PurchaseOffer = ({ demoWin, demoMac, demoWeb, t, path, busy, onBuy }) => (
       </span>
       <span>
         <span className="font-bold text-slate-600">{t('pages.tabbeast.purchasePlatformMac')}</span>
-        {' '}
-        {t(
-          demoMac
-            ? 'pages.tabbeast.purchasePlatformMacDetailDesktop'
-            : 'pages.tabbeast.purchasePlatformMacDetail',
-        )}
+        {' '}{t('pages.tabbeast.purchasePlatformMacDetailDesktop')}
       </span>
       <span className="hidden sm:inline mx-2.5 text-slate-300" aria-hidden>
         ｜
@@ -829,8 +834,8 @@ const Tabbeast = () => {
         </div>
 
         <PurchaseBar>
-        <div className="relative  mx-auto">
-          <img src="/tabbeast/haikei.jpg" alt="" className="w-full opacity-40 " />
+        <div className="relative mx-auto">
+          <img src="/tabbeast/haikei.jpg" alt="" className="w-full opacity-40" />
           <div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%]"
           >
@@ -852,7 +857,7 @@ const Tabbeast = () => {
           </div>
         </div>
 
-        <div className="mt-15 px-4 md:px-10 py-10 bg-slate-100 rounded-md">
+        <div className="mt-15 px-4 md:px-10 py-10 tabbeast-feature-band rounded-md">
           <FeatureSection
             title={t('pages.tabbeast.feature1Title')}
             description={t('pages.tabbeast.feature1Desc')}
@@ -870,7 +875,7 @@ const Tabbeast = () => {
             underline="#2A6A7E"
           />
         </div>
-        <div className="mt-15 px-4 md:px-10 py-10 bg-slate-100 rounded-md">
+        <div className="mt-15 px-4 md:px-10 py-10 tabbeast-feature-band rounded-md">
           <FeatureSection
             title={t('pages.tabbeast.feature3Title')}
             description={t('pages.tabbeast.feature3Desc')}

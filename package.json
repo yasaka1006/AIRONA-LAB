@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "sync:covers": "node scripts/sync-covers.mjs",
     "pages:dev": "npm run build && wrangler pages dev dist --ip 127.0.0.1 --port 8788 --show-interactive-dev-session=false --inspector-port=0",
     "db:commerce:local": "wrangler d1 execute airona-commerce --local --file=./migrations/commerce/001_init.sql",
     "db:commerce:remote": "wrangler d1 execute airona-commerce --remote --file=./migrations/commerce/001_init.sql",

@@ -3,18 +3,25 @@ import { useSiteLocale } from '../../i18n/siteLocale';
 const LegalPage = ({ title, children }) => {
   const { t } = useSiteLocale();
   return (
-    <main className="my-8 mx-1">
-      <section className="max-w-2xl mx-auto bg-white border border-slate-200 rounded-xl p-6 md:p-8 shadow-sm">
-        <h1 className="text-2xl font-extrabold text-slate-800 mb-2">{title}</h1>
-        <p className="text-xs text-slate-400 mb-6">{t('pages.legal.lastUpdated')}</p>
-        <div className="text-sm text-slate-600 leading-relaxed space-y-4">{children}</div>
-      </section>
+    <main className="flex flex-col py-6 md:py-10">
+      <header className="border-b border-[#161513]/15 pb-7 md:pb-8">
+        <p className="text-[12px] font-medium tracking-[0.28em] text-[#8a8478] md:text-[13px]">
+          LEGAL
+        </p>
+        <h1 className="mt-2 text-[32px] font-black leading-none tracking-[-0.04em] md:text-[40px]">
+          {title}
+        </h1>
+        <p className="mt-3 text-xs text-[#8a8478]">{t('pages.legal.lastUpdated')}</p>
+      </header>
+      <div className="mx-auto w-full max-w-3xl py-10 text-sm leading-relaxed text-[#4d4942] space-y-4">
+        {children}
+      </div>
     </main>
   );
 };
 
 const H = ({ children }) => (
-  <h2 className="text-base font-extrabold text-slate-800 pt-2">{children}</h2>
+  <h2 className="pt-4 text-base font-black text-[#161513]">{children}</h2>
 );
 
 export const TermsContent = () => {
@@ -70,55 +77,55 @@ export const Tokushoho = () => {
     <LegalPage title={t('pages.legal.tokushoho.title')}>
       <dl className="space-y-4">
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.sellerLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.sellerLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.seller')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.operatorLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.operatorLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.operator')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.addressLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.addressLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.address')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.phoneLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.phoneLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.phone')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.emailLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.emailLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.email')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.priceLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.priceLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.price')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.extraFeesLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.extraFeesLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.extraFees')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.paymentMethodLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.paymentMethodLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.paymentMethod')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.paymentTimingLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.paymentTimingLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.paymentTiming')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.deliveryLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.deliveryLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.delivery')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.refundLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.refundLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.refund')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.environmentLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.environmentLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.environment')}</dd>
         </div>
         <div>
-          <dt className="font-bold text-slate-800">{t('pages.legal.tokushoho.notesLabel')}</dt>
+          <dt className="font-bold text-[#161513]">{t('pages.legal.tokushoho.notesLabel')}</dt>
           <dd>{t('pages.legal.tokushoho.notes')}</dd>
         </div>
       </dl>

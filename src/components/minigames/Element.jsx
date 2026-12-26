@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useBlocker } from 'react-router-dom';
 import Timer from '../assets/Timer';
 import RankingAddButton from '../assets/RankingAddButton';
+import QuizPageNav from '../assets/QuizPageNav';
+import { useSpaceStartRetry } from '../assets/useSpaceStartRetry';
 
 const gameid = 'element';
 
@@ -203,7 +205,7 @@ const Element = () => {
   };
 
   const pageUrl = typeof window !== 'undefined' ? `${window.location.origin}/element` : '';
-  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`周期表の元素全部言えるかな？を見事クリア！\nクリア時間: ${clearTime}\n正解数: 118/118\n`)}&url=${encodeURIComponent(pageUrl)}`;
+  const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`周期表の元素全部言えるかな？を見事クリア！\nクリア時間: ${clearTime}\n正解数: 118/118\n\n#AIRONALAB`)}&url=${encodeURIComponent(pageUrl)}`;
 
 
   const isStarted = status === 'started';
@@ -233,6 +235,8 @@ const Element = () => {
       inputRef.current?.focus();
     }, 0);
   }
+
+  useSpaceStartRetry(status === 'idle' || isCleared || isSurrendered, startGame);
 
   const handleInputChange = (e) => {
     setInput(e.target.value);
@@ -347,31 +351,18 @@ const Element = () => {
     el.correct && el.id < 200 && Array.isArray(el.name) && el.name.length > 0
   ).length;
 
-  const shareSurrenderText = `周期表の元素全部言えるかな？に挑戦しました！\n経過時間: ${formatTime(currentTime)}\n正解数: ${correctCount}/118\n`;
+  const shareSurrenderText = `周期表の元素全部言えるかな？に挑戦しました！\n経過時間: ${formatTime(currentTime)}\n正解数: ${correctCount}/118\n\n#AIRONALAB`;
   const shareSurrenderUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareSurrenderText)}&url=${encodeURIComponent(pageUrl)}`;
 
   return (
     <>
-      <section className="w-full max-w-full overflow-x-auto my-3 bg-white rounded-lg shadow mx-auto relative">
-
-        <div className="items-center flex justify-center gap-5 lg:gap-13 text-md lg:text-2xl font-mono absolute top-7 lg:top-12 left-0 right-0">
-          <div className="flex items-baseline">
-            <p className="text-[8px] md:text-base text-slate-500 mr-2">正解数</p>
-            <p className="text-[11px] md:text-2xl font-bold text-slate-600">{String(correctCount).padStart(2, '0')} / 118</p>
-          </div>
-          <div className="flex items-baseline">
-            <p className="text-[8px] md:text-base text-slate-500 mr-2">経過時間</p>
-            <p className="text-[11px] md:text-2xl font-bold text-red-500"><Timer isRunning={isStarted} reset={resetTimer} onTimeUpdate={setCurrentTime} /></p>
-          </div>
-        </div>
-
-        <h1 className="text-md lg:text-3xl font-extrabold text-center mt-1">周期表の元素全部言えるかな？</h1>
-
-        <div className="absolute top-3 right-0">
-          <a href={`/ranking?gameid=${gameid}`} target="_blank" rel="noopener noreferrer">
-            <p className="text-[7px] lg:text-base text-blue-600 hover:text-blue-800 cursor-pointer lg:mr-3 mr-1">ランキングを見る</p>
-          </a>
-        </div>
+      <section className="w-full max-w-full overflow-x-auto my-3 bg-white rounded-lg shadow mx-auto relative px-2 pt-3 md:px-4 md:pt-4">
+        <QuizPageNav
+          gameid={gameid}
+          title="周期表の元素全部言えるかな？"
+          heading="h1"
+          titleClassName="text-md lg:text-3xl"
+        />
 
         <div
           style={{
@@ -379,6 +370,19 @@ const Element = () => {
           }}
           className="grid gap-[1px] md:gap-1 p-1 md:p-4 font-bold "
         >
+          <div
+            style={{ gridColumn: '2 / 18', gridRow: 1 }}
+            className="flex items-center justify-center gap-2 sm:gap-5 lg:gap-13 text-md lg:text-2xl font-mono"
+          >
+            <div className="flex items-baseline">
+              <p className="text-[8px] md:text-base text-slate-500 mr-1 md:mr-2">正解数</p>
+              <p className="text-[11px] md:text-2xl font-bold text-slate-600">{String(correctCount).padStart(2, '0')} / 118</p>
+            </div>
+            <div className="flex items-baseline">
+              <p className="text-[8px] md:text-base text-slate-500 mr-1 md:mr-2">経過時間</p>
+              <p className="text-[11px] md:text-2xl font-bold text-red-500"><Timer isRunning={isStarted} reset={resetTimer} onTimeUpdate={setCurrentTime} /></p>
+            </div>
+          </div>
           {elements.map((el) => (
             el.correct || isSurrendered ? (
               // 回答時

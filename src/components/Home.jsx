@@ -1,213 +1,172 @@
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteLocale } from '../i18n/siteLocale';
 
-const cardClass =
-  'block rounded-xl overflow-hidden bg-white shadow-[6px_6px_0_0_#94a3b8] hover:shadow-[8px_8px_0_0_#64748b] transition-all duration-100';
-const sectionClass = 'py-6 px-4 md:px-8 rounded-xl';
-const gridClass = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
-const carouselItemClass =
-  'flex-shrink-0 w-[44%] md:w-[31%] snap-start';
-const headingClass = 'text-2xl md:text-3xl font-extrabold text-center text-slate-800';
-
-const gameCards = [
-  {
-    to: '/japan',
-    src: '/thumbnail/japan.png',
-    title: '日本の47都道府県全部言えるかな？',
-    description: '日本の全47都道府県を全て言えるか挑戦しよう！',
-  },
-  {
-    to: '/tokyo',
-    src: '/thumbnail/tokyo.webp',
-    title: '東京都の市区町村全部言えるかな？',
-    description: '東京都の全62市区町村を全て言えるか挑戦しよう！',
-  },
-  {
-    to: '/monhan',
-    src: '/thumbnail/monhan.png',
-    title: 'モンハン歴代モンスター144種言えるかな？',
-    description: 'モンハン歴代モンスター144種を全て言えるか挑戦しよう！',
-  },
-  {
-    to: '/element',
-    src: '/thumbnail/element.png',
-    title: '周期表の元素全部言えるかな？',
-    description: '周期表の全118元素を全て言えるか挑戦しよう！',
-  },
-];
-
-const otherCards = [
-  {
-    to: '/equipments',
-    src: '/thumbnail/equipments.webp',
-    title: '使用機材リスト',
-    description: 'ギターYoutubeの使用機材一覧です',
-  },
-  {
-    to: '/mcp',
-    src: '/thumbnail/mcp.webp',
-    title: 'Minecraft Portfolio',
-    description: 'Minecraft作品集 自分で眺める用',
-  },
-  {
-    to: '/links',
-    src: '/thumbnail/links.png',
-    title: 'リンク',
-    description: 'SNS等リンク集',
-  },
-];
-
-const HomeCard = ({ to, src, title, description, imageClassName = 'h-40 md:h-48' }) => (
-  <Link to={to} className={`${cardClass} h-full`}>
-    <div className={`w-full bg-slate-200 overflow-hidden ${imageClassName}`}>
-      <img src={src} alt={title} className="w-full h-full object-cover" />
-    </div>
-    <div className="p-3 md:p-4">
-      <h3 className="text-sm md:text-lg font-bold text-slate-800 mb-1 md:mb-2 line-clamp-2">{title}</h3>
-      <p className="text-xs md:text-sm text-slate-600 line-clamp-2">{description}</p>
-    </div>
-  </Link>
-);
-
-const carouselArrowClass =
-  'absolute top-1/2 -translate-y-1/2 z-10 flex h-8 w-8 md:h-11 md:w-11 items-center justify-center rounded-full bg-white text-slate-800 border border-slate-800 shadow-[3px_3px_0_0_#94a3b8] md:shadow-[4px_4px_0_0_#94a3b8] hover:bg-slate-50 hover:shadow-[4px_4px_0_0_#64748b] md:hover:shadow-[5px_5px_0_0_#64748b] active:shadow-[2px_2px_0_0_#94a3b8] md:active:shadow-[3px_3px_0_0_#94a3b8] transition-all duration-100';
-const carouselArrowIconClass = 'w-4 h-4 md:w-5 md:h-5';
-
-const HorizontalCardRow = ({ cards }) => {
-  const scrollRef = useRef(null);
-
-  const scroll = (direction) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * el.clientWidth * 0.85, behavior: 'smooth' });
-  };
-
+function CoverIcon() {
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => scroll(-1)}
-        className={`${carouselArrowClass} -left-5 md:-left-10`}
-        aria-label="前へ"
-      >
-        <svg className={carouselArrowIconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        onClick={() => scroll(1)}
-        className={`${carouselArrowClass} -right-5 md:-right-10`}
-        aria-label="次へ"
-      >
-        <svg className={carouselArrowIconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-
-      <div
-        ref={scrollRef}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 md:-mx-8 md:px-8 scroll-ps-4 scroll-pe-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {cards.map((card) => (
-          <div key={card.to} className={carouselItemClass}>
-            <HomeCard {...card} />
-          </div>
-        ))}
-      </div>
-    </div>
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 md:h-4 md:w-4" fill="currentColor" aria-hidden="true">
+      <path d="M4.5 6.2h15v11.6h-15V6.2Zm1.6 1.6v8.4h11.8V7.8H6.1Zm3.3 1.7 5.2 2.5-5.2 2.5V9.5Z" />
+    </svg>
   );
-};
+}
+
+function GameIcon() {
+  return (
+    <svg viewBox="248 70 784 588" className="h-3.5 w-3.5 md:h-4 md:w-4" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M822.261 333.427C805.814 333.427 792.481 346.776 792.481 363.243 792.481 379.71 805.814 393.058 822.261 393.058 838.708 393.058 852.04 379.71 852.04 363.243 852.04 346.776 838.708 333.427 822.261 333.427ZM881.82 269.244C865.373 269.244 852.04 282.593 852.04 299.06 852.04 315.526 865.373 328.875 881.82 328.875 898.266 328.875 911.599 315.526 911.599 299.06 911.599 282.593 898.266 269.244 881.82 269.244ZM762.702 269.244C746.255 269.244 732.923 282.593 732.923 299.06 732.923 315.526 746.255 328.875 762.702 328.875 779.149 328.875 792.481 315.526 792.481 299.06 792.481 282.593 779.149 269.244 762.702 269.244ZM427.05 220.791 427.05 273.991 373.915 273.991 373.915 339.859 427.05 339.859 427.05 393.058 492.839 393.058 492.839 339.859 545.974 339.859 545.974 273.991 492.839 273.991 492.839 220.791 427.05 220.791ZM822.261 209.613C805.814 209.613 792.481 222.962 792.481 239.429 792.481 255.895 805.814 269.244 822.261 269.244 838.708 269.244 852.04 255.895 852.04 239.429 852.04 222.962 838.708 209.613 822.261 209.613ZM774.74 82.1694C804.804 83.4634 836.807 92.2114 863.07 109.811 898.089 133.277 930.626 165.025 955.718 224.104 980.81 283.183 1007.28 406.034 1013.62 464.285 1019.96 522.535 1002.87 548.486 993.769 573.608 984.67 598.73 971.159 604.528 959.026 615.019 946.894 625.509 937.795 631.859 920.975 636.552 904.155 641.245 877.685 645.938 858.107 643.178 838.53 640.417 820.056 631.583 803.512 619.988 786.967 608.393 777.041 596.522 758.842 573.608 740.644 550.694 715.276 503.486 694.32 482.505 678.603 466.769 661.49 455.071 646.82 450.205L640 448.969 633.18 450.205C618.51 455.071 601.397 466.769 585.68 482.505 564.724 503.486 539.356 550.694 521.158 573.608 502.959 596.522 493.033 608.393 476.488 619.988 459.944 631.583 441.47 640.417 421.893 643.178 402.315 645.938 375.845 641.245 359.025 636.552 342.205 631.859 333.106 625.509 320.974 615.019 308.841 604.528 295.33 598.73 286.231 573.608 277.132 548.486 260.036 522.535 266.378 464.285 272.72 406.034 299.191 283.183 324.282 224.104 349.374 165.025 381.911 133.277 416.93 109.811 443.193 92.2114 475.196 83.4636 505.26 82.1694 515.281 81.7379 525.087 82.1348 534.393 83.3081 562.311 86.8279 588.601 101.762 614.483 119.549L665.517 119.549C691.399 101.762 717.689 86.8279 745.607 83.3081 754.913 82.1348 764.719 81.7379 774.74 82.1694Z"
+      />
+    </svg>
+  );
+}
+
+const games = [
+  { to: '/world', src: '/thumbnail/world.png', title: '世界の197カ国全部言えるかな？' },
+  { to: '/japan', src: '/thumbnail/japan.png', title: '日本の47都道府県全部言えるかな？' },
+  { to: '/tokyo', src: '/thumbnail/tokyo.webp', title: '東京都の市区町村全部言えるかな？' },
+  { to: '/monhan', src: '/thumbnail/monhan.png', title: 'モンハン歴代モンスター全部言えるかな？' },
+  { to: '/element', src: '/thumbnail/element.png', title: '周期表の元素全部言えるかな？' },
+];
+
+const others = [
+  { to: '/equipments', src: '/equipments/guitarStrat.webp', title: '使用機材リスト' },
+  { to: '/mcp', src: '/minecraft-portfolio/ (2).png', title: 'マインクラフト' },
+  { to: '/links', src: '/thumbnail/youtube.webp', title: 'リンク' },
+];
 
 const Home = () => {
-  const { t, path } = useSiteLocale();
+  const { path } = useSiteLocale();
 
   return (
-    <main className="my-4 space-y-4 mx-1">
-      {/* ウェルカムセクション */}
-      <section className="bg-white py-8 px-4 md:px-8 rounded-xl shadow-lg" style={{
-        backgroundImage: `repeating-linear-gradient(
-          45deg,
-          transparent 0px,
-          transparent 10px,
-          rgba(148, 163, 184, 0.18) 10px,
-          rgba(148, 163, 184, 0.18) 30px,
-          transparent 30px,
-          transparent 40px,
-          rgba(251, 146, 60, 0.18) 40px,
-          rgba(251, 146, 60, 0.18) 60px,
-          transparent 60px,
-          transparent 70px,
-          rgba(34, 211, 238, 0.18) 70px,
-          rgba(34, 211, 238, 0.18) 90px
-        )`,
-      }}>
-        <div className="bg-zinc-50 py-8 px-4 md:px-8 rounded-xl shadow-lg">
-          <img src="/Title.svg" alt="AIRONA-LAB" className="mx-auto mb-3 h-auto w-auto max-h-10 max-w-full" />
-          <p className="text-center text-slate-400 text-xs md:text-sm mb-6">
-            アイロナ ラボ
+    <main className="flex flex-col py-6 md:py-10">
+      <header className="flex flex-col gap-4 border-b border-[#161513]/15 pb-7 md:flex-row md:items-end md:justify-between md:pb-8">
+        <div>
+          <p className="text-[12px] font-medium tracking-[0.28em] text-[#8a8478] md:text-[13px]">
+            PERSONAL PROJECT
           </p>
-          <p className="text-center text-slate-600 text-sm md:text-lg">
-            ようこそ！自分用のソフトやゲームを作ってます。みなさんも使ってみてください！
-          </p>
+          <h1 className="mt-2 text-[36px] font-black leading-none tracking-[-0.045em] md:text-[56px] lg:text-[64px]">
+            AIRONA-LAB
+          </h1>
         </div>
-      </section>
+        <p className="max-w-sm text-[15px] leading-relaxed text-[#4d4942] md:text-right md:text-[18px]">
+          あいろな のホームページ
+        </p>
+      </header>
 
-      <section className={sectionClass}>
-        <Link to={path('/tabbeast')} className={cardClass}>
-          <div className="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 p-5 md:p-8">
-            <div className="w-full md:w-80 md:shrink-0 text-left">
-              <div className="flex items-center gap-3 mb-3">
-                <img src="/tabbeast/appIcon.SVG" alt="" className="h-12 w-12 md:h-16 md:w-16 shrink-0" />
-                <h3 className="text-3xl md:text-4xl font-extrabold text-slate-800">TABbeast</h3>
+      <section className="grid gap-8 py-6 lg:grid-cols-[1.45fr_1fr] lg:items-start lg:gap-12 lg:py-8">
+        <Link
+          to={path('/tabbeast')}
+          className="group flex min-h-0 flex-col border border-[#161513]/15 bg-[#f7f4ec] transition-colors hover:border-[#161513]/45"
+        >
+          <div className="flex items-center justify-between px-5 py-4 md:px-6 md:py-5">
+            <div className="flex items-center gap-3.5">
+              <img src="/tabbeast/appIcon.SVG" alt="" className="h-10 w-10 md:h-12 md:w-12" />
+              <div>
+                <p className="text-[11px] tracking-[0.22em] text-[#8a8478] md:text-[12px]">SOFTWARE</p>
+                <h2 className="text-[22px] font-black tracking-tight md:text-[28px]">TABbeast</h2>
               </div>
-              <p className="text-sm md:text-base text-slate-600">{t('home.tabbeastDescription')}</p>
             </div>
-            <div className="w-full md:flex-1 md:min-w-0">
-              <img
-                src="/tabbeast/soft.png"
-                alt="TABbeast"
-                className="w-full h-auto rounded-lg border border-slate-200"
-              />
-            </div>
+            <span className="text-[14px] tracking-wide text-[#4d4942] group-hover:text-[#161513] md:text-[15px]">
+              見る →
+            </span>
+          </div>
+          <p className="px-5 pb-4 text-[14px] text-[#4d4942] md:px-6 md:text-[16px]">
+            弾いてみた動画のためのTAB制作ソフト
+          </p>
+          <div className="h-[180px] overflow-hidden border-t border-[#161513]/10 bg-[#ddd8cc] md:h-[240px] lg:h-[560px]">
+            <img
+              src="/tabbeast/soft.png"
+              alt="TABbeast"
+              className="h-full w-full object-cover object-top"
+            />
           </div>
         </Link>
-      </section>
 
-      {/* ゲーム一覧 */}
-      <section className={sectionClass}>
-        <div className="flex justify-between items-center mb-6">
-          <Link to="/minigames" className={headingClass}>
-            ゲーム
-          </Link>
-          <Link
-            to="/minigames"
-            className="text-xs md:text-lg text-zinc-800 bg-slate-100 rounded-full px-2 md:px-4 py-1 hover:bg-slate-200 transition-all duration-100"
-          >
-            すべて見る
-          </Link>
+        <div className="flex flex-col gap-8">
+          <section>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="inline-flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.06em] md:text-[14px]">
+                <GameIcon />
+                GAME
+              </h2>
+              <Link to="/minigames" className="text-[13px] text-[#4d4942] hover:text-[#161513] md:text-[15px]">
+                すべて
+              </Link>
+            </div>
+            <ul className="divide-y divide-[#161513]/12 border-y border-[#161513]/12">
+              {games.map((game, index) => (
+                <li key={game.to}>
+                  <Link
+                    to={game.to}
+                    className="grid grid-cols-[28px_48px_1fr] items-center gap-3.5 py-1.5 hover:bg-[#161513]/[0.04] md:grid-cols-[32px_56px_1fr] md:gap-4 md:py-2"
+                  >
+                    <span className="font-mono text-[12px] text-[#8a8478] md:text-[13px]">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <img src={game.src} alt="" className="h-12 w-12 object-cover md:h-14 md:w-14" />
+                    <span className="text-[15px] font-medium md:text-[17px]">{game.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="inline-flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.06em] md:text-[14px]">
+                <CoverIcon />
+                COVERS
+              </h2>
+              <Link to="/covers" className="text-[13px] text-[#4d4942] hover:text-[#161513] md:text-[15px]">
+                一覧
+              </Link>
+            </div>
+            <Link
+              to="/covers"
+              className="flex items-center gap-3.5 border-y border-[#161513]/12 py-2.5 hover:bg-[#161513]/[0.04] md:gap-4 md:py-3.5"
+            >
+              <img src="/thumbnail/youtube.webp" alt="" className="h-12 w-12 object-cover md:h-14 md:w-14" />
+              <span className="min-w-0">
+                <span className="block text-[15px] font-medium md:text-[17px]">弾いてみた曲一覧</span>
+                <span className="mt-0.5 block text-[12px] text-[#4d4942] md:text-[13px]">
+                  難易度やチューニング、アーティストから探せます
+                </span>
+              </span>
+            </Link>
+          </section>
+
+          <section>
+            <h2 className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold tracking-[0.06em] md:text-[14px]">
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                <path d="M4.5 4.5h6.2v6.2H4.5V4.5Zm8.8 0H19.5v6.2h-6.2V4.5ZM4.5 13.3h6.2v6.2H4.5v-6.2Zm8.8 0H19.5v6.2h-6.2v-6.2Z" />
+              </svg>
+              OTHER
+            </h2>
+            <ul className="grid grid-cols-3 gap-3 md:gap-4">
+              {others.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="group flex h-full flex-col border border-[#161513]/18 bg-[#f7f4ec] transition-colors hover:border-[#161513]/50 hover:bg-lab-bg focus-visible:border-[#161513] focus-visible:outline-none"
+                  >
+                    <div className="aspect-[4/3] overflow-hidden border-b border-[#161513]/12 bg-[#ddd8cc]">
+                      <img
+                        src={item.src}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="flex min-h-[2.5rem] items-center px-2 py-2 md:min-h-[2.75rem] md:px-2.5 md:py-2.5">
+                      <p className="text-[12px] font-medium leading-snug md:text-[14px]">{item.title}</p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-
-        <HorizontalCardRow cards={gameCards} />
-
       </section>
-
-      <section className={sectionClass}>
-        <div className="flex mb-6">
-          <p className={headingClass}>
-            その他
-          </p>
-        </div>
-        <div className={gridClass}>
-          {otherCards.map((card) => (
-            <HomeCard key={card.to} {...card} />
-          ))}
-        </div>
-      </section>
-
     </main>
-
   );
 };
 

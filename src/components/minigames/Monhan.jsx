@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import Timer from '../assets/Timer';
 import RankingAddButton from '../assets/RankingAddButton';
+import QuizPageNav from '../assets/QuizPageNav';
+import { useSpaceStartRetry } from '../assets/useSpaceStartRetry';
 
 const gameid = 'monhan';
 
@@ -191,6 +193,8 @@ const Monhan = () => {
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
+  useSpaceStartRetry(status === 'idle' || status === 'cleared' || status === 'surrendered', startGame);
+
   const handleKeydown = (e) => {
     if (e.key === 'Enter') handleSubmit();
   };
@@ -256,8 +260,8 @@ const Monhan = () => {
   }, [status]);
 
   const pageUrl = typeof window !== 'undefined' ? `${window.location.origin}/monhan` : '';
-  const shareClearText = `モンハン歴代モンスター144種を全問正解しました！\nクリア時間: ${clearTime}\n正答数: 144/144\n`;
-  const shareSurrenderText = `モンハン歴代モンスター144種に挑戦しました！\n経過時間: ${formatTime(currentTime)}\n正答数: ${answeredIds.length}/144\n`;
+  const shareClearText = `モンハン歴代モンスター144種を全問正解しました！\nクリア時間: ${clearTime}\n正答数: 144/144\n\n#AIRONALAB`;
+  const shareSurrenderText = `モンハン歴代モンスター144種に挑戦しました！\n経過時間: ${formatTime(currentTime)}\n正答数: ${answeredIds.length}/144\n\n#AIRONALAB`;
 
   const isPlaying = status === 'playing';
   const isCleared = status === 'cleared';
@@ -308,20 +312,15 @@ const Monhan = () => {
   return (
     <main className="w-full max-w-full min-w-0 my-4 space-y-3 p-3 sm:p-4 rounded-xl shadow-lg overflow-x-clip bg-gradient-to-br from-sky-50 via-slate-50 to-stone-200 relative">
 
-      <div className="text-center mb-4">
-        <h1 className="md:text-3xl font-extrabold text-slate-800 mb-2 bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent">
-          モンハン 歴代モンスター144種言えるかな？
-        </h1>
-        <p className="text-[7px] lg:text-xs text-slate-500">※小型モンスター、亜種、希少種、二つ名、特殊個体、フロンティアモンスターは除く</p>
-      </div>
+      <QuizPageNav
+        gameid={gameid}
+        title="モンハン歴代モンスター全部言えるかな？"
+        heading="h1"
+        titleClassName="text-slate-800 md:text-2xl lg:text-3xl bg-gradient-to-r from-slate-700 to-slate-900 bg-clip-text text-transparent"
+        subtitle={<p className="mt-2 text-[7px] text-slate-500 lg:text-xs">※小型モンスター、亜種、希少種、二つ名、特殊個体、フロンティアモンスターは除く</p>}
+      />
 
-      <div className="absolute top-1 right-0">
-        <a href={`/ranking?gameid=${gameid}`} target="_blank" rel="noopener noreferrer">
-          <p className="text-[7px] lg:text-base text-blue-600 hover:text-blue-800 cursor-pointer lg:mr-3 mr-1">ランキングを見る</p>
-        </a>
-      </div>
-
-      <div className="flex flex-col sm:flex-row flex-wrap sm:items-center gap-4 p-4 bg-slate-100/95 rounded-xl border border-slate-200 sticky top-12 z-10">
+      <div className="flex flex-col sm:flex-row flex-wrap sm:items-center gap-4 p-4 bg-slate-100/95 rounded-xl border border-slate-200 sticky top-16 z-10">
 
         <div className="flex flex-1 min-w-0 gap-1.5 sm:gap-2 w-full max-w-full flex-wrap">
           <input

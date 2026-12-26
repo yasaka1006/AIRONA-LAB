@@ -8,7 +8,7 @@ export function PageChrome({ backTo, backLabel, className = 'mb-4' }) {
 
   return (
     <div className={className}>
-      <Link to={path(backTo)} className="text-sm text-slate-500 underline">
+      <Link to={path(backTo)} className="text-sm text-[#4d4942] underline">
         {backLabel}
       </Link>
     </div>

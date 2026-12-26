@@ -1,142 +1,122 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-function GearSlider({ items, variant = "product" }) {
-  const [selected, setSelected] = useState(0);
-  const scrollerRef = useRef(null);
-  const item = items[selected] ?? items[0];
-  const photo = variant === "photo";
+function GearLinks({ item }) {
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+      <a
+        href={item.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1.5 border border-[#161513]/20 bg-[#f7f4ec] px-3 py-1.5 text-sm font-medium text-[#161513] transition-colors hover:border-[#161513]"
+      >
+        <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
+        商品ページ{item.page || ""}
+      </a>
+      {item.link2 && (
+        <a
+          href={item.link2}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 border border-[#161513]/20 bg-[#f7f4ec] px-3 py-1.5 text-sm font-medium text-[#161513] transition-colors hover:border-[#161513]"
+        >
+          <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
+          代替品
+        </a>
+      )}
+    </div>
+  );
+}
 
-  const slide = (direction) => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
-    const cards = [...scroller.querySelectorAll(":scope > button")];
-    if (cards.length === 0) return;
+function GearDetail({ item }) {
+  return (
+    <>
+      {item.category && (
+        <p className="text-xs font-medium tracking-[0.16em] text-[#8a8478]">{item.category}</p>
+      )}
+      <h3 className="mt-1 text-lg font-black tracking-tight">{item.name}</h3>
+      <p
+        className="mt-3 text-sm leading-relaxed text-[#4d4942]"
+        dangerouslySetInnerHTML={{ __html: item.description }}
+      />
+      <GearLinks item={item} />
+    </>
+  );
+}
 
-    const scrollerRect = scroller.getBoundingClientRect();
-    const arrow = scroller.parentElement?.querySelector("button");
-    const arrowWidth = arrow?.offsetWidth ?? 0;
-    const padLeft = parseFloat(getComputedStyle(scroller).paddingLeft) || 0;
-    const visibleLeft = scrollerRect.left + arrowWidth;
-    const visibleRight = scrollerRect.right - arrowWidth;
-    const contentLeft = (card) => card.getBoundingClientRect().left - scrollerRect.left + scroller.scrollLeft;
-    const alignTo = (card) => {
-      scroller.scrollTo({ left: Math.max(0, contentLeft(card) - padLeft), behavior: "smooth" });
-    };
-
-    if (direction > 0) {
-      const target = cards.find((card) => card.getBoundingClientRect().right > visibleRight + 1);
-      if (target) alignTo(target);
-      return;
-    }
-
-    const currentStart = cards.find((card) => card.getBoundingClientRect().left >= visibleLeft - 1) ?? cards[0];
-    const pageSpan = scrollerRect.width - padLeft - arrowWidth;
-    const desired = contentLeft(currentStart) - pageSpan;
-    let target = cards[0];
-    for (const card of cards) {
-      if (card === currentStart) break;
-      if (contentLeft(card) <= desired + 1) target = card;
-    }
-    alignTo(target);
-  };
+function GearGrid({ items }) {
+  const [selected, setSelected] = useState(null);
+  const active = selected == null ? null : items[selected];
 
   return (
     <div>
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => slide(-1)}
-          aria-label="前の商品"
-          className="absolute top-1/2 left-0 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-700 shadow ring-1 ring-slate-200 hover:text-cyan-700"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M14.75 7 L9.25 12 L14.75 17" />
-          </svg>
-        </button>
-        <div
-          ref={scrollerRef}
-          className="flex gap-3 overflow-x-auto scroll-smooth px-11 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {items.map((gear, index) => (
-            <button
-              key={`${gear.name}-${index}`}
-              type="button"
-              aria-pressed={index === selected}
-              onClick={() => setSelected(index)}
-              className={`w-28 shrink-0 overflow-hidden rounded-xl bg-white ring-2 transition md:w-36 ${index === selected ? "ring-cyan-500" : "ring-slate-200 hover:ring-slate-300"}`}
-            >
+      <div className="hidden gap-4 lg:grid lg:grid-cols-3">
+        {items.map((item, index) => (
+          <article
+            key={`${item.name}-${index}`}
+            className="flex flex-col border border-[#161513]/14 bg-lab-bg"
+          >
+            <div className="bg-white">
               <img
-                src={gear.image}
+                src={item.image}
                 alt=""
-                className={`w-full ${photo ? "aspect-[16/10] object-cover" : "aspect-square object-contain p-2"}`}
+                className="h-40 w-full object-contain p-3 md:h-44"
               />
-            </button>
-          ))}
-          <div aria-hidden="true" className="w-[calc(100%-7rem-0.75rem)] shrink-0 md:w-[calc(100%-9rem-0.75rem)]" />
-        </div>
-        <button
-          type="button"
-          onClick={() => slide(1)}
-          aria-label="次の商品"
-          className="absolute top-1/2 right-0 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-slate-700 shadow ring-1 ring-slate-200 hover:text-cyan-700"
-        >
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9.25 7 L14.75 12 L9.25 17" />
-          </svg>
-        </button>
+            </div>
+            <div className="flex flex-1 flex-col border-t border-[#161513]/12 px-4 py-4">
+              <GearDetail item={item} />
+            </div>
+          </article>
+        ))}
       </div>
 
-      <div className="mt-5 border-l-2 border-slate-200 px-4">
-        {item.category && <p className="text-xs font-semibold tracking-wide text-cyan-700">{item.category}</p>}
-        <h3 className="mt-1 text-xl font-bold text-slate-800 sm:text-2xl">{item.name}</h3>
-        <p
-          className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base"
-          dangerouslySetInnerHTML={{ __html: item.description }}
-        />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-cyan-400 hover:text-cyan-700"
-          >
-            <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
-            商品ページ{item.page || ""}
-          </a>
-          {item.link2 && (
-            <a
-              href={item.link2}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-cyan-400 hover:text-cyan-700"
-            >
-              <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
-              代替品
-            </a>
-          )}
+      <div className="lg:hidden">
+        <div className="grid grid-cols-3 gap-2">
+          {items.map((item, index) => {
+            const isSelected = selected === index;
+            return (
+              <button
+                key={`${item.name}-${index}`}
+                type="button"
+                aria-pressed={isSelected}
+                aria-label={item.name}
+                onClick={() => setSelected(isSelected ? null : index)}
+                className={`overflow-hidden border bg-white text-left transition ${
+                  isSelected ? "border-[#161513]" : "border-[#161513]/14"
+                }`}
+              >
+                <img
+                  src={item.image}
+                  alt=""
+                  className="h-20 w-full bg-white object-contain p-1.5"
+                />
+                <p className="line-clamp-2 border-t border-[#161513]/12 bg-lab-bg px-1.5 py-1.5 text-[10px] font-medium leading-tight text-[#161513]">
+                  {item.category || item.name}
+                </p>
+              </button>
+            );
+          })}
         </div>
+
+        {active && (
+          <div className="mt-3 border border-[#161513]/14 bg-lab-bg px-4 py-4">
+            <GearDetail item={active} />
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function SectionTitle({ en, ja, tone }) {
+function SectionTitle({ en, ja }) {
   return (
-    <>
-      <div className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${tone}`} />
-      <div className="mb-10 text-center">
-        <h2 className="text-3xl font-bold text-slate-800 md:text-4xl">
-          {en}
-          <br />
-          <span className="text-xl font-medium text-slate-500">{ja}</span>
-        </h2>
-        <div className="mx-auto mt-4 h-px w-16 bg-slate-300" />
-      </div>
-    </>
+    <div className="mb-8 border-b border-[#161513]/12 pb-4">
+      <p className="text-[12px] font-medium tracking-[0.22em] text-[#8a8478]">{en}</p>
+      <h2 className="mt-1 text-[24px] font-black tracking-tight md:text-[32px]">{ja}</h2>
+    </div>
   );
 }
 
-const sectionClass = "relative scroll-mt-20 overflow-hidden rounded-xl bg-white px-4 py-8 shadow-lg md:px-8";
+const sectionClass = "relative scroll-mt-20 border border-[#161513]/14 bg-[#f7f4ec] px-4 py-8 md:px-8";
 
 const Equipments = () => {
 
@@ -496,190 +476,155 @@ const Equipments = () => {
   ];
 
   return (
-    <main id="top" className="mt-4 space-y-7 mx-2 scroll-mt-20">
-
-      {/* タイトル・目次セクション */}
-      <section className="bg-white py-6 px-3 md:px-8 rounded-xl shadow-lg">
-        <h1 className="text-3xl md:text-4xl font-bold text-center text-slate-800 mb-8">
-          使用機材リスト
-        </h1>
-
-        <div className="text-xl bg-slate-100 rounded-lg p-6 px-10 md:px-15 w-fit mx-auto text-cyan-700 lg:font-bold space-y-4 flex flex-col">
-          <h2 className="text-xl md:text-2xl font-bold text-center text-slate-800 mb-5">
-            目次
-          </h2>
-          <a href="#guitars">
-            <h3><span className="underline">ギター本体</span></h3>
-          </a>
-          <a href="#guitarGears">
-            <h3><span className="underline">ギター周辺機器</span></h3>
-          </a>
-          <a href="#effectors">
-            <h3><span className="underline">アンプ・エフェクター</span></h3>
-          </a>
-          <a href="#deskAudioGears">
-            <h3><span className="underline">デスク周辺機器</span></h3>
-          </a>
-          <a href="#pcSpecs">
-            <h3><span className="underline">PCスペック</span></h3>
-          </a>
-          <a href="#softs">
-            <h3><span className="underline">ソフトウェア</span></h3>
-          </a>
-          <a href="#cameraGears">
-            <h3><span className="underline">カメラ周辺機器</span></h3>
-          </a>
+    <main id="top" className="flex flex-col py-6 md:py-10 scroll-mt-20">
+      <header className="flex flex-col gap-4 border-b border-[#161513]/15 pb-7 md:flex-row md:items-end md:justify-between md:pb-8">
+        <div>
+          <p className="text-[12px] font-medium tracking-[0.28em] text-[#8a8478] md:text-[13px]">
+            GEAR
+          </p>
+          <h1 className="mt-2 text-[32px] font-black leading-none tracking-[-0.04em] md:text-[48px]">
+            使用機材リスト
+          </h1>
         </div>
+        <p className="max-w-sm text-[11px] leading-relaxed text-[#4d4942] md:text-right">
+          ※本ページはAmazonアソシエイトを含む広告が含まれます
+        </p>
+      </header>
 
-        <p className="text-center text-slate-500 text-xs md:text-sm mt-8 text-right">※本ページはAmazonアソシエイトを含む広告が含まれます</p>
+      <nav className="grid grid-cols-2 gap-x-6 gap-y-2 border-b border-[#161513]/12 py-6 text-[14px] md:grid-cols-4">
+        <a href="#guitars" className="text-[#4d4942] hover:text-[#161513]">ギター本体</a>
+        <a href="#guitarGears" className="text-[#4d4942] hover:text-[#161513]">ギター周辺機器</a>
+        <a href="#effectors" className="text-[#4d4942] hover:text-[#161513]">アンプ・エフェクター</a>
+        <a href="#deskAudioGears" className="text-[#4d4942] hover:text-[#161513]">デスク周辺機器</a>
+        <a href="#pcSpecs" className="text-[#4d4942] hover:text-[#161513]">PCスペック</a>
+        <a href="#softs" className="text-[#4d4942] hover:text-[#161513]">ソフトウェア</a>
+        <a href="#cameraGears" className="text-[#4d4942] hover:text-[#161513]">カメラ周辺機器</a>
+      </nav>
 
+      <a
+        href="https://www.youtube.com/@AironA"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-8 flex items-center gap-4 border border-[#161513]/14 bg-[#f7f4ec] p-4 hover:border-[#161513]/40 md:gap-6 md:p-5"
+      >
+        <img
+          src="/thumbnail/youtube.webp"
+          alt="AironA ギターチャンネル"
+          className="h-16 w-16 object-cover md:h-20 md:w-20"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-[18px] font-black tracking-tight md:text-[22px]">あいろな ギターCh</p>
+          <p className="mt-1 text-[13px] text-[#4d4942] md:text-[14px]">このチャンネルの使用機材を掲載しています</p>
+        </div>
+        <img src="/thumbnail/external-link.svg" alt="" className="h-4 w-4 shrink-0" />
+      </a>
 
-      </section>
+      <div className="mt-8 space-y-8 pb-10">
+        <section id="guitars" className={sectionClass}>
+          <SectionTitle en="Guitars" ja="ギター本体" />
 
-      {/* Youtubeチャンネルセクション */}
-      <section className="bg-white py-6 px-5 md:px-30 rounded-xl shadow-lg ">
-        <a
-          href="https://www.youtube.com/@AironA"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center group hover:scale-105 transition-transform duration-300"
-        >
-          <div className="flex items-center">
-            <div className="relative mb-3 mr-5 w-[25%]">
-              <div className="w-16 h-16 md:w-32 md:h-32 w-full h-full rounded-full overflow-hidden shadow-lg ring-2 ring-slate-200 group-hover:ring-blue-500 transition-all duration-300">
-                <img
-                  src="/thumbnail/youtube.webp"
-                  alt="AironA ギターチャンネル"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              {/* YouTubeアイコンと矢印 */}
-              <div className="absolute bottom-0 right-0 bg-white rounded-full p-1.5 shadow-lg flex items-center gap-1">
-                <img src="/thumbnail/youtube.svg" alt="YouTube" className="w-4 h-4 text-red-600" />
-                <img src="/thumbnail/external-link.svg" alt="外部リンク" className="w-3 h-3 text-slate-600" />
-              </div>
-            </div>
-
-            <div className="md:ml-10 border-l-2 border-slate-200 pl-4 md:pl-8 w-[75%]">
-              <p className="font-bold text-slate-700 text-xl md:text-2xl">
-                あいろな ギターCh
-              </p>
-              <p className="text-slate-500 text-sm md:text-base mt-2">当チャンネルでの使用機材を掲載しています</p>
-            </div>
-          </div>
-        </a>
-
-      </section>
-
-      {/* ギターセクション */}
-      <section id="guitars" className={sectionClass}>
-        <SectionTitle en="Guitars" ja="ギター本体" tone="from-cyan-500 to-cyan-200" />
-
-        <div className="space-y-8 md:space-y-10">
-          {guitars.map((guitar, index) => (
-            <article key={guitar.name}>
-              <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-8">
-                <div className="relative w-full overflow-hidden rounded-2xl bg-slate-900 shadow-md ring-1 ring-slate-200 xl:w-[48%]">
-                  <img
-                    src={guitar.image}
-                    alt={guitar.name}
-                    className="aspect-[16/10] w-full object-cover"
-                  />
-                  <span className="absolute top-3 left-3 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold tracking-[0.22em] text-white backdrop-blur-sm">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                </div>
-                <div className="w-full border-l-2 border-slate-200 px-4 xl:w-[52%] xl:py-2">
-                  <h3 className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{guitar.name}</h3>
-                  <p
-                    className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base"
-                    dangerouslySetInnerHTML={{ __html: guitar.description }}
-                  />
-                  <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <a
-                      href={guitar.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-cyan-400 hover:text-cyan-700"
-                    >
-                      <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
-                      商品ページ
-                    </a>
-                    {guitar.link2 && (
+          <div className="space-y-10">
+            {guitars.map((guitar, index) => (
+              <article key={guitar.name}>
+                <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:gap-8">
+                  <div className="relative w-full overflow-hidden bg-[#161513] xl:w-[48%]">
+                    <img
+                      src={guitar.image}
+                      alt={guitar.name}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                    <span className="absolute top-3 left-3 bg-[#161513]/70 px-2 py-1 font-mono text-xs tracking-[0.18em] text-[#f7f4ec]">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <div className="w-full border-l border-[#161513]/20 px-4 xl:w-[52%] xl:py-2">
+                    <h3 className="text-xl font-black tracking-tight sm:text-2xl">{guitar.name}</h3>
+                    <p
+                      className="mt-3 text-sm leading-relaxed text-[#4d4942] sm:text-base"
+                      dangerouslySetInnerHTML={{ __html: guitar.description }}
+                    />
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                       <a
-                        href={guitar.link2}
+                        href={guitar.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:border-cyan-400 hover:text-cyan-700"
+                        className="inline-flex items-center gap-1.5 border border-[#161513]/20 px-3 py-1.5 text-sm font-medium hover:border-[#161513]"
                       >
                         <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
-                        代替品
+                        商品ページ
                       </a>
-                    )}
+                      {guitar.link2 && (
+                        <a
+                          href={guitar.link2}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 border border-[#161513]/20 px-3 py-1.5 text-sm font-medium hover:border-[#161513]"
+                        >
+                          <img src="/equipments/external-link.svg" alt="" className="h-4 w-4" />
+                          代替品
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* ギター アクセサリーセクション */}
-      <section id="guitarGears" className={sectionClass}>
-        <SectionTitle en="Guitar Accessories" ja="ギター周辺機器" tone="from-orange-500 to-orange-200" />
-        <GearSlider items={guitarGears} />
-      </section>
-
-      {/* エフェクター セクション */}
-      <section id="effectors" className={sectionClass}>
-        <SectionTitle en="Effectors" ja="アンプ・エフェクター" tone="from-emerald-600 to-emerald-200" />
-        <img src="/equipments/effector.jpg" alt="エフェクターボード" className="mx-auto mb-8 rounded-xl shadow-lg xl:w-[70%]" />
-        <GearSlider items={effectors} />
-      </section>
-
-
-
-      {/* デスク アクセサリーセクション */}
-      <section id="deskAudioGears" className={sectionClass}>
-        <SectionTitle en="Desk Gears" ja="デスク周辺機器" tone="from-violet-600 to-violet-200" />
-        <img src="/equipments/deskBanner.jpg" alt="デスク" className="mx-auto mb-8 rounded-xl shadow-lg xl:w-[70%]" />
-        <GearSlider items={deskGears} />
-      </section>
-
-      {/* PCパーツ セクション */}
-      <section id="pcSpecs" className={sectionClass}>
-        <SectionTitle en="PC Specs" ja="PCスペック" tone="from-rose-500 to-rose-200" />
-        <img src="/equipments/PCBanner.jpg" alt="PC" className="xl:w-[50%] mx-auto rounded-xl mb-6" />
-
-        <div className="mx-auto xl:w-[55%]">
-
-          <div className="p-1 lg:px-6">
-            <h3 className="font-bold text-slate-800 mb-3 md:mb-4 bg-slate-100 p-2 rounded-md mb-4 text-center">PC スペック <span className="text-sm text-slate-500">(2019年自作)</span></h3>
-            <div className="border-2 border-slate-200 rounded-md p-2 lg:px-20">
-              <h3 className="font-bold text-slate-800 mb-3 md:mb-4 px-4"><span className="text-cyan-700 w-18 inline-block">CPU</span>AMD Ryzen 7 3700X</h3>
-              <h3 className="font-bold text-slate-800 mb-3 md:mb-4 px-4"><span className="text-cyan-700 w-18 inline-block">GPU</span>NVIDIA GeForce RTX 2070</h3>
-              <h3 className="font-bold text-slate-800 mb-3 md:mb-4 px-4"><span className="text-cyan-700 w-18 inline-block">MB</span>ASRock B450M Steel Legend</h3>
-              <h3 className="font-bold text-slate-800 mb-3 md:mb-4 px-4"><span className="text-cyan-700 w-18 inline-block">RAM</span>Corsair 16GB DDR4</h3>
-              <h3 className="font-bold text-slate-800 mb-3 md:mb-4 px-4"><span className="text-cyan-700 w-18 inline-block">Storage</span>SSD 2TB, HDD 8TB</h3>
-              <h3 className="font-bold text-slate-800 px-4"><span className="text-cyan-700 w-18 inline-block">Case</span>Corsair Crystal 280X RGB</h3>
-            </div>
+              </article>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ソフトウェアセクション */}
-      <section id="softs" className={sectionClass}>
-        <SectionTitle en="Softwares" ja="ソフトウェア" tone="from-blue-600 to-blue-200" />
-        <GearSlider items={softs} />
-      </section>
+        <section id="guitarGears" className={sectionClass}>
+          <SectionTitle en="Guitar Accessories" ja="ギター周辺機器" />
+          <GearGrid items={guitarGears} />
+        </section>
 
-      {/* カメラ アクセサリーセクション */}
-      <section id="cameraGears" className={sectionClass}>
-        <SectionTitle en="Camera Gears" ja="カメラ周辺機器" tone="from-fuchsia-500 to-fuchsia-200" />
-        <GearSlider items={cameraGears} />
-      </section>
+        <section id="effectors" className={sectionClass}>
+          <SectionTitle en="Effectors" ja="アンプ・エフェクター" />
+          <img src="/equipments/effector.jpg" alt="エフェクターボード" className="mx-auto mb-8 xl:w-[70%]" />
+          <GearGrid items={effectors} />
+        </section>
 
-      <div className="h-10"></div>
+        <section id="deskAudioGears" className={sectionClass}>
+          <SectionTitle en="Desk Gears" ja="デスク周辺機器" />
+          <img src="/equipments/deskBanner.jpg" alt="デスク" className="mx-auto mb-8 xl:w-[70%]" />
+          <GearGrid items={deskGears} />
+        </section>
+
+        <section id="pcSpecs" className={sectionClass}>
+          <SectionTitle en="PC Specs" ja="PCスペック" />
+          <img src="/equipments/PCBanner.jpg" alt="PC" className="mx-auto mb-6 xl:w-[50%]" />
+
+          <div className="mx-auto xl:w-[55%]">
+            <p className="mb-4 text-center text-[15px] font-medium">
+              PC スペック <span className="text-[13px] text-[#8a8478]">(2019年自作)</span>
+            </p>
+            <dl className="divide-y divide-[#161513]/12 border-y border-[#161513]/12">
+              {[
+                ['CPU', 'AMD Ryzen 7 3700X'],
+                ['GPU', 'NVIDIA GeForce RTX 2070'],
+                ['MB', 'ASRock B450M Steel Legend'],
+                ['RAM', 'Corsair 16GB DDR4'],
+                ['Storage', 'SSD 2TB, HDD 8TB'],
+                ['Case', 'Corsair Crystal 280X RGB'],
+              ].map(([label, value]) => (
+                <div key={label} className="grid grid-cols-[88px_1fr] gap-4 py-3 text-[14px] md:text-[15px]">
+                  <dt className="font-medium text-[#8a8478]">{label}</dt>
+                  <dd className="font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section id="softs" className={sectionClass}>
+          <SectionTitle en="Softwares" ja="ソフトウェア" />
+          <GearGrid items={softs} />
+        </section>
+
+        <section id="cameraGears" className={sectionClass}>
+          <SectionTitle en="Camera Gears" ja="カメラ周辺機器" />
+          <GearGrid items={cameraGears} />
+        </section>
+      </div>
     </main>
   );
 };

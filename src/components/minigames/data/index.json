@@ -1,0 +1,378 @@
+[
+  {
+    "code": "01",
+    "slug": "hokkaido",
+    "name": "北海道",
+    "region": "hokkaido",
+    "count": 179,
+    "gameTitle": "北海道の市区町村全部言えるかな？"
+  },
+  {
+    "code": "02",
+    "slug": "aomori",
+    "name": "青森県",
+    "region": "tohoku",
+    "count": 40,
+    "gameTitle": "青森県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "03",
+    "slug": "iwate",
+    "name": "岩手県",
+    "region": "tohoku",
+    "count": 33,
+    "gameTitle": "岩手県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "04",
+    "slug": "miyagi",
+    "name": "宮城県",
+    "region": "tohoku",
+    "count": 35,
+    "gameTitle": "宮城県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "05",
+    "slug": "akita",
+    "name": "秋田県",
+    "region": "tohoku",
+    "count": 25,
+    "gameTitle": "秋田県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "06",
+    "slug": "yamagata",
+    "name": "山形県",
+    "region": "tohoku",
+    "count": 35,
+    "gameTitle": "山形県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "07",
+    "slug": "fukushima",
+    "name": "福島県",
+    "region": "tohoku",
+    "count": 59,
+    "gameTitle": "福島県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "08",
+    "slug": "ibaraki",
+    "name": "茨城県",
+    "region": "kanto",
+    "count": 44,
+    "gameTitle": "茨城県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "09",
+    "slug": "tochigi",
+    "name": "栃木県",
+    "region": "kanto",
+    "count": 25,
+    "gameTitle": "栃木県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "10",
+    "slug": "gunma",
+    "name": "群馬県",
+    "region": "kanto",
+    "count": 35,
+    "gameTitle": "群馬県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "11",
+    "slug": "saitama",
+    "name": "埼玉県",
+    "region": "kanto",
+    "count": 63,
+    "gameTitle": "埼玉県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "12",
+    "slug": "chiba",
+    "name": "千葉県",
+    "region": "kanto",
+    "count": 54,
+    "gameTitle": "千葉県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "13",
+    "slug": "tokyo",
+    "name": "東京都",
+    "region": "kanto",
+    "count": 62,
+    "gameTitle": "東京都の市区町村全部言えるかな？"
+  },
+  {
+    "code": "14",
+    "slug": "kanagawa",
+    "name": "神奈川県",
+    "region": "kanto",
+    "count": 33,
+    "gameTitle": "神奈川県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "15",
+    "slug": "niigata",
+    "name": "新潟県",
+    "region": "chubu",
+    "count": 30,
+    "gameTitle": "新潟県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "16",
+    "slug": "toyama",
+    "name": "富山県",
+    "region": "chubu",
+    "count": 15,
+    "gameTitle": "富山県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "17",
+    "slug": "ishikawa",
+    "name": "石川県",
+    "region": "chubu",
+    "count": 19,
+    "gameTitle": "石川県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "18",
+    "slug": "fukui",
+    "name": "福井県",
+    "region": "chubu",
+    "count": 17,
+    "gameTitle": "福井県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "19",
+    "slug": "yamanashi",
+    "name": "山梨県",
+    "region": "chubu",
+    "count": 27,
+    "gameTitle": "山梨県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "20",
+    "slug": "nagano",
+    "name": "長野県",
+    "region": "chubu",
+    "count": 77,
+    "gameTitle": "長野県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "21",
+    "slug": "gifu",
+    "name": "岐阜県",
+    "region": "chubu",
+    "count": 42,
+    "gameTitle": "岐阜県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "22",
+    "slug": "shizuoka",
+    "name": "静岡県",
+    "region": "chubu",
+    "count": 35,
+    "gameTitle": "静岡県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "23",
+    "slug": "aichi",
+    "name": "愛知県",
+    "region": "chubu",
+    "count": 54,
+    "gameTitle": "愛知県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "24",
+    "slug": "mie",
+    "name": "三重県",
+    "region": "kinki",
+    "count": 29,
+    "gameTitle": "三重県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "25",
+    "slug": "shiga",
+    "name": "滋賀県",
+    "region": "kinki",
+    "count": 19,
+    "gameTitle": "滋賀県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "26",
+    "slug": "kyoto",
+    "name": "京都府",
+    "region": "kinki",
+    "count": 26,
+    "gameTitle": "京都府の市区町村全部言えるかな？"
+  },
+  {
+    "code": "27",
+    "slug": "osaka",
+    "name": "大阪府",
+    "region": "kinki",
+    "count": 43,
+    "gameTitle": "大阪府の市区町村全部言えるかな？"
+  },
+  {
+    "code": "28",
+    "slug": "hyogo",
+    "name": "兵庫県",
+    "region": "kinki",
+    "count": 41,
+    "gameTitle": "兵庫県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "29",
+    "slug": "nara",
+    "name": "奈良県",
+    "region": "kinki",
+    "count": 39,
+    "gameTitle": "奈良県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "30",
+    "slug": "wakayama",
+    "name": "和歌山県",
+    "region": "kinki",
+    "count": 30,
+    "gameTitle": "和歌山県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "31",
+    "slug": "tottori",
+    "name": "鳥取県",
+    "region": "chugoku",
+    "count": 19,
+    "gameTitle": "鳥取県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "32",
+    "slug": "shimane",
+    "name": "島根県",
+    "region": "chugoku",
+    "count": 19,
+    "gameTitle": "島根県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "33",
+    "slug": "okayama",
+    "name": "岡山県",
+    "region": "chugoku",
+    "count": 27,
+    "gameTitle": "岡山県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "34",
+    "slug": "hiroshima",
+    "name": "広島県",
+    "region": "chugoku",
+    "count": 23,
+    "gameTitle": "広島県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "35",
+    "slug": "yamaguchi",
+    "name": "山口県",
+    "region": "chugoku",
+    "count": 19,
+    "gameTitle": "山口県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "36",
+    "slug": "tokushima",
+    "name": "徳島県",
+    "region": "shikoku",
+    "count": 24,
+    "gameTitle": "徳島県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "37",
+    "slug": "kagawa",
+    "name": "香川県",
+    "region": "shikoku",
+    "count": 17,
+    "gameTitle": "香川県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "38",
+    "slug": "ehime",
+    "name": "愛媛県",
+    "region": "shikoku",
+    "count": 20,
+    "gameTitle": "愛媛県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "39",
+    "slug": "kochi",
+    "name": "高知県",
+    "region": "shikoku",
+    "count": 34,
+    "gameTitle": "高知県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "40",
+    "slug": "fukuoka",
+    "name": "福岡県",
+    "region": "kyushu",
+    "count": 60,
+    "gameTitle": "福岡県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "41",
+    "slug": "saga",
+    "name": "佐賀県",
+    "region": "kyushu",
+    "count": 20,
+    "gameTitle": "佐賀県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "42",
+    "slug": "nagasaki",
+    "name": "長崎県",
+    "region": "kyushu",
+    "count": 21,
+    "gameTitle": "長崎県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "43",
+    "slug": "kumamoto",
+    "name": "熊本県",
+    "region": "kyushu",
+    "count": 45,
+    "gameTitle": "熊本県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "44",
+    "slug": "oita",
+    "name": "大分県",
+    "region": "kyushu",
+    "count": 18,
+    "gameTitle": "大分県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "45",
+    "slug": "miyazaki",
+    "name": "宮崎県",
+    "region": "kyushu",
+    "count": 26,
+    "gameTitle": "宮崎県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "46",
+    "slug": "kagoshima",
+    "name": "鹿児島県",
+    "region": "kyushu",
+    "count": 43,
+    "gameTitle": "鹿児島県の市区町村全部言えるかな？"
+  },
+  {
+    "code": "47",
+    "slug": "okinawa",
+    "name": "沖縄県",
+    "region": "kyushu",
+    "count": 41,
+    "gameTitle": "沖縄県の市区町村全部言えるかな？"
+  }
+]

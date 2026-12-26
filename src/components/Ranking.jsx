@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import prefectures from './minigames/data/index.json';
 
 const MOCK_RANKINGS = [
   { id: 1, gameid: 'element', user: 'テストユーザー1', cleartime: 300, data: '2024-01-01 12:00:00' },
@@ -17,35 +18,22 @@ function rankingRequestUrl(apiUrl, gameid) {
 const Ranking = () => {
   const [searchParams] = useSearchParams();
   const urlGameId = searchParams.get('gameid');
-  
+
   const [rankings, setRankings] = useState([]);
   const [selectedGameId, setSelectedGameId] = useState(urlGameId || 'element');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const requestSeq = useRef(0);
 
-  // ゲーム名のマッピング
   const gameNames = {
-    'element': '周期表クイズ',
-    'monhan': 'モンハンモンスタークイズ',
-    'japan': '日本の47都道府県クイズ',
-    'tokyo': '東京都の市区町村クイズ',
-    'saitama': '埼玉県の市区町村クイズ',
-    'kanagawa': '神奈川県の市区町村クイズ',
-    'chiba': '千葉県の市区町村クイズ',
-    'tochigi': '栃木県の市区町村クイズ',
-    'gunma': '群馬県の市区町村クイズ',
-    'ibaraki': '茨城県の市区町村クイズ',
-    'yamanashi': '山梨県の市区町村クイズ',
-    'shizuoka': '静岡県の市区町村クイズ',
+    element: '周期表クイズ',
+    monhan: 'モンハンモンスタークイズ',
+    world: '世界の197カ国クイズ',
+    japan: '日本の47都道府県クイズ',
+    ...Object.fromEntries(prefectures.map((pref) => [pref.slug, `${pref.name}の市区町村クイズ`])),
   };
 
-  // getGameName関数
-  const getGameName = (gameid) => {
-    return gameNames[gameid] || gameid;
-  };
-
-  // プルダウン用のゲームIDリスト（gameNamesから取得）
+  const getGameName = (gameid) => gameNames[gameid] || gameid;
   const rankingList = Object.keys(gameNames);
 
   const fetchRankings = useCallback(async (gameid) => {
@@ -113,118 +101,69 @@ const Ranking = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-2 md:p-4">
-      <h1 className="text-2xl md:text-3xl font-extrabold text-center mb-6">クリアタイムランキング</h1>
-
-      {/* ゲーム選択プルダウン */}
-      {rankingList.length > 0 && (
-        <div className="mb-4 md:mb-6 flex justify-center px-2">
-          <select
-            value={selectedGameId}
-            onChange={(e) => setSelectedGameId(e.target.value)}
-            className="w-full max-w-xs px-3 md:px-4 py-2 text-sm md:text-base border-2 border-gray-300 rounded-md focus:outline-none focus:border-blue-500 font-semibold"
-          >
-            {rankingList.map((gameid) => (
-              <option key={gameid} value={gameid}>
-                {getGameName(gameid)}
-              </option>
-            ))}
-          </select>
+    <main className="flex flex-col py-6 md:py-10">
+      <header className="flex flex-col gap-4 border-b border-[#161513]/15 pb-7 md:flex-row md:items-end md:justify-between md:pb-8">
+        <div>
+          <p className="text-[12px] font-medium tracking-[0.28em] text-[#8a8478] md:text-[13px]">
+            RANKING
+          </p>
+          <h1 className="mt-2 text-[32px] font-black leading-none tracking-[-0.04em] md:text-[48px]">
+            クリアタイム
+          </h1>
         </div>
-      )}
+        <select
+          value={selectedGameId}
+          onChange={(e) => setSelectedGameId(e.target.value)}
+          className="w-full max-w-xs border border-[#161513]/20 bg-[#f7f4ec] px-3 py-2 text-[14px] text-[#161513] md:text-[15px]"
+        >
+          {rankingList.map((gameid) => (
+            <option key={gameid} value={gameid}>
+              {getGameName(gameid)}
+            </option>
+          ))}
+        </select>
+      </header>
 
       {loading ? (
-        <div className="flex justify-center items-center py-16">
-          <div className="text-xl font-bold">Loading...</div>
-        </div>
+        <p className="py-16 text-center text-[16px] font-medium text-[#4d4942]">Loading...</p>
       ) : error ? (
-        <div className="flex justify-center items-center py-16">
-          <div className="text-red-500 text-xl font-bold">{error}</div>
-        </div>
+        <p className="py-16 text-center text-[16px] font-medium text-red-700">{error}</p>
       ) : rankings.length === 0 ? (
-        <div className="text-center text-gray-500 text-base md:text-lg">
-          まだランキングデータがありません
-        </div>
+        <p className="py-16 text-center text-[15px] text-[#4d4942]">まだランキングデータがありません</p>
       ) : (
-        <>
-          {/* デスクトップ表示: テーブル */}
-          <div className="hidden md:block bg-white rounded-lg shadow-lg overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-100">
-                  <tr>
-                    <th className="px-4 py-3 text-left font-bold text-gray-700 w-20">順位</th>
-                    <th className="px-4 py-3 text-left font-bold text-gray-700 min-w-[120px] max-w-[200px]">名前</th>
-                    <th className="px-4 py-3 text-left font-bold text-gray-700 w-32">クリアタイム</th>
-                    <th className="px-4 py-3 text-left font-bold text-gray-700 w-28">日付</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rankings.map((ranking, index) => (
-                    <tr
-                      key={ranking.id}
-                      className={`border-b border-gray-200 ${index < 3
-                          ? index === 0
-                            ? 'bg-yellow-50'
-                            : index === 1
-                              ? 'bg-gray-50'
-                              : 'bg-orange-50'
-                          : 'hover:bg-gray-50'
-                        }`}
-                    >
-                      <td className="px-4 py-3 font-bold">
-                        {index + 1}位
-                      </td>
-                      <td className="px-4 py-3 font-semibold truncate" title={ranking.user}>
-                        {ranking.user}
-                      </td>
-                      <td className="px-4 py-3 font-bold text-cyan-500">{formatTime(ranking.cleartime)}</td>
-                      <td className="px-4 py-3 text-gray-600 text-sm">{formatDate(ranking.data)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* モバイル表示: カード形式 */}
-          <div className="md:hidden space-y-2">
-            {rankings.map((ranking, index) => (
-              <div
-                key={ranking.id}
-                className={`bg-white rounded-lg shadow p-3 ${
-                  index < 3
-                    ? index === 0
-                      ? 'bg-yellow-50 border-2 border-yellow-300'
-                      : index === 1
-                        ? 'bg-gray-50 border-2 border-gray-300'
-                        : 'bg-orange-50 border-2 border-orange-300'
-                    : 'border border-gray-200'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-lg">{index + 1}位</span>
-                  <span className="font-mono text-sm text-blue-600">{formatTime(ranking.cleartime)}</span>
-                </div>
-                <div className="font-semibold text-base mb-1 truncate" title={ranking.user}>
-                  {ranking.user}
-                </div>
-                <div className="text-xs text-gray-600">{formatDate(ranking.data)}</div>
-              </div>
-            ))}
-          </div>
-        </>
+        <ol className="divide-y divide-[#161513]/12 border-b border-[#161513]/12">
+          {rankings.map((ranking, index) => (
+            <li
+              key={ranking.id}
+              className="grid grid-cols-[48px_1fr_auto] items-baseline gap-3 py-4 md:grid-cols-[64px_1fr_140px_110px] md:gap-6 md:py-5"
+            >
+              <span className="font-mono text-[13px] text-[#8a8478] md:text-[14px]">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="truncate text-[16px] font-medium md:text-[18px]" title={ranking.user}>
+                {ranking.user}
+              </span>
+              <span className="font-mono text-[15px] md:text-right md:text-[16px]">
+                {formatTime(ranking.cleartime)}
+              </span>
+              <span className="col-start-2 text-[12px] text-[#8a8478] md:col-start-auto md:text-right md:text-[13px]">
+                {formatDate(ranking.data)}
+              </span>
+            </li>
+          ))}
+        </ol>
       )}
 
-      <div className="mt-6 text-center">
+      <div className="mt-8">
         <button
+          type="button"
           onClick={() => fetchRankings(selectedGameId)}
-          className="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 font-bold"
+          className="border border-[#161513] bg-[#161513] px-5 py-2 text-[14px] text-[#f7f4ec] hover:bg-[#2a2824]"
         >
           更新
         </button>
       </div>
-    </div>
+    </main>
   );
 };
 
