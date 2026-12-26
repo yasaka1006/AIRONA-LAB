@@ -29,7 +29,7 @@ const ScrollToTop = () => {
   return (
     <button
       onClick={scrollToTop}
-      className={`fixed bottom-8 right-4 md:right-10 z-50 bg-[#161513] text-[#f7f4ec] p-3 border border-[#161513] hover:bg-[#2a2824] transition-all duration-200 ${
+      className={`fixed bottom-8 right-4 z-50 hidden bg-[#161513] p-3 text-[#f7f4ec] border border-[#161513] transition-all duration-200 hover:bg-[#2a2824] md:right-10 md:block ${
         isVisible
           ? 'opacity-80 translate-y-0 pointer-events-auto'
           : 'opacity-0 translate-y-4 pointer-events-none'

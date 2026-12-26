@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Suspense, lazy } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate, Link } from 'react-router-dom';
 
 import Home from './components/Home';
 import Header from './components/assets/Header';
@@ -26,24 +26,12 @@ import { Terms, Tokushoho } from './components/legal/LegalPages';
 import LocaleAutoRedirect from './i18n/LocaleAutoRedirect';
 import { LocaleProvider, useSiteLocale } from './i18n/siteLocale';
 import { LOCALIZED_PATHS, pageTitle, localeFromPathname } from './i18n/routes';
+import { malformedVideoPathRedirect, pageDescription } from './i18n/pageMeta';
 import prefectures from './components/minigames/data/index.json';
 
 const MapApp = lazy(() => import('./components/assets/MapApp'));
 const Element = lazy(() => import('./components/minigames/Element'));
 const Monhan = lazy(() => import('./components/minigames/Monhan'));
-
-const PAGE_TITLES = {
-  '/': 'AIRONA-LAB',
-  '/equipments': '使用機材リスト - AIRONA-LAB',
-  '/ranking': 'ランキング - AIRONA-LAB',
-  '/minigames': 'ゲーム一覧 - AIRONA-LAB',
-  '/covers': '弾いてみた - AIRONA-LAB',
-  '/japan': '日本の47都道府県全部言えるかな？ - AIRONA-LAB',
-  '/world': '世界の197カ国全部言えるかな？ - AIRONA-LAB',
-  ...Object.fromEntries(prefectures.map((pref) => [`/${pref.slug}`, `${pref.gameTitle} - AIRONA-LAB`])),
-  '/element': '周期表の元素全部言えるかな？ - AIRONA-LAB',
-  '/monhan': 'モンハン歴代モンスター全部言えるかな？ - AIRONA-LAB',
-};
 
 function basePath(pathname) {
   if (pathname === '/en') return '/';
@@ -72,6 +60,24 @@ function LocaleMypageRedirect() {
   return <Navigate to={path('/mypage')} replace />;
 }
 
+function NotFound() {
+  const { pathname } = useLocation();
+  const english = pathname === '/en' || pathname.startsWith('/en/');
+  return (
+    <main className="flex flex-col py-16">
+      <h1 className="text-[28px] font-black tracking-tight md:text-[36px]">
+        {english ? 'Page not found' : 'ページが見つかりません'}
+      </h1>
+      <p className="mt-3 text-[15px] text-[#4d4942]">
+        {english ? 'The page may have moved.' : 'URLが変わっているか、ページが存在しません。'}
+      </p>
+      <Link to={english ? '/en' : '/'} className="mt-6 text-[15px] font-medium text-[#4d4942] hover:text-[#161513]">
+        {english ? 'Back to home' : 'HOMEへ戻る'}
+      </Link>
+    </main>
+  );
+}
+
 const LOCALIZED_ROUTE_ELEMENTS = {
   '/tabbeast': <Tabbeast />,
   '/tabbeast/contact': <TabbeastContact />,
@@ -86,12 +92,19 @@ const LOCALIZED_ROUTE_ELEMENTS = {
 };
 
 function AppRoutes() {
+  const location = useLocation();
+  const videoRedirect = malformedVideoPathRedirect(location.pathname);
+  if (videoRedirect) {
+    return <Navigate to={`${videoRedirect}${location.search}${location.hash}`} replace />;
+  }
+
   return (
     <>
       <LocaleAutoRedirect />
       <Suspense fallback={<div className="flex justify-center items-center min-h-screen font-bold text-[#4d4942]">Loading...</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/en" element={<Home />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/links" element={<Links2 />} />
           <Route path="/minigames" element={<Minigames />} />
@@ -124,10 +137,20 @@ function AppRoutes() {
               element={LOCALIZED_ROUTE_ELEMENTS[localizedPath]}
             />
           ))}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </>
   );
+}
+
+function upsertHeadTag(selector, create) {
+  let node = document.head.querySelector(selector);
+  if (!node) {
+    node = create();
+    document.head.appendChild(node);
+  }
+  return node;
 }
 
 function App() {
@@ -136,9 +159,24 @@ function App() {
 
   useEffect(() => {
     const locale = localeFromPathname(location.pathname);
-    const base = basePath(location.pathname);
-    const title = PAGE_TITLES[base] ?? pageTitle(location.pathname, locale);
+    const title = pageTitle(location.pathname, locale);
+    const description = pageDescription(location.pathname);
+    const path = location.pathname.length > 1 && location.pathname.endsWith('/')
+      ? location.pathname.slice(0, -1)
+      : location.pathname || '/';
+    const canonical = `https://airona-lab.com${path === '/' ? '/' : path}`;
+
     document.title = title;
+    upsertHeadTag('meta[name="description"]', () => {
+      const meta = document.createElement('meta');
+      meta.setAttribute('name', 'description');
+      return meta;
+    }).setAttribute('content', description);
+    upsertHeadTag('link[rel="canonical"]', () => {
+      const link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      return link;
+    }).setAttribute('href', canonical);
   }, [location.pathname]);
 
   const toggleSidebar = () => {

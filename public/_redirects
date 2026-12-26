@@ -1,2 +1,5 @@
 /api/* /api/:splat 200
+/tabbeast0:00 /tabbeast 301
+/tabbeast0%3A00 /tabbeast 301
+/en/tabbeast0:00 /en/tabbeast 301
 /* /index.html 200

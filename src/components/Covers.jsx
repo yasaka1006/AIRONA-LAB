@@ -105,7 +105,6 @@ const Covers = () => {
   const [difficulties, setDifficulties] = useState([]);
   const [tunings, setTunings] = useState([]);
   const [artists, setArtists] = useState([]);
-  const [artistQuery, setArtistQuery] = useState('');
   const [sortKey, setSortKey] = useState('date-desc');
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -146,12 +145,6 @@ const Covers = () => {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
   }, [covers]);
 
-  const visibleArtists = useMemo(() => {
-    const query = artistQuery.trim().toLowerCase();
-    if (!query) return artistOptions;
-    return artistOptions.filter((item) => item.name.toLowerCase().includes(query));
-  }, [artistOptions, artistQuery]);
-
   const filtered = useMemo(() => {
     const query = keyword.trim().toLowerCase();
     return covers
@@ -184,6 +177,44 @@ const Covers = () => {
 
   const activeFilterCount = difficulties.length + tunings.length + artists.length;
   const sortLabel = SORTS.find((item) => item.key === sortKey)?.label || '並び替え';
+
+  useEffect(() => {
+    if (!filtersOpen) return undefined;
+    const media = window.matchMedia('(max-width: 1023px)');
+    const applyLock = () => {
+      const lock = media.matches;
+      document.body.style.overflow = lock ? 'hidden' : '';
+      document.body.classList.toggle('covers-filters-open', lock);
+    };
+    applyLock();
+    media.addEventListener('change', applyLock);
+    return () => {
+      media.removeEventListener('change', applyLock);
+      document.body.style.overflow = '';
+      document.body.classList.remove('covers-filters-open');
+    };
+  }, [filtersOpen]);
+
+  const renderFilterToggle = () => (
+    <button
+      type="button"
+      className="flex w-full items-center justify-between gap-3 border border-[#161513]/20 bg-[#f7f4ec] px-3 py-2.5 text-left"
+      aria-expanded={filtersOpen}
+      aria-controls="covers-filters"
+      onClick={() => setFiltersOpen((open) => !open)}
+    >
+      <span>
+        <span className="block text-[12px] font-bold tracking-[0.16em] text-[#8a8478]">並び替え・絞り込み</span>
+        <span className="mt-1 block text-[13px] text-[#4d4942]">
+          {sortLabel}
+          {activeFilterCount > 0 ? ` ／ 絞り込み ${activeFilterCount}件` : ''}
+        </span>
+      </span>
+      <span className="shrink-0 text-[18px] leading-none text-[#4d4942]" aria-hidden="true">
+        {filtersOpen ? '−' : '+'}
+      </span>
+    </button>
+  );
 
   return (
     <main className="flex flex-col py-6 md:py-10">
@@ -239,32 +270,26 @@ const Covers = () => {
         </label>
       </section>
 
-      <div className="sticky top-16 z-30 -mx-6 bg-lab-bg px-6 py-2 lg:hidden">
-        <button
-          type="button"
-          className="flex w-full items-center justify-between gap-3 border border-[#161513]/20 bg-[#f7f4ec] px-3 py-2.5 text-left"
-          aria-expanded={filtersOpen}
-          aria-controls="covers-filters"
-          onClick={() => setFiltersOpen((open) => !open)}
-        >
-          <span>
-            <span className="block text-[12px] font-bold tracking-[0.16em] text-[#8a8478]">並び替え・絞り込み</span>
-            <span className="mt-1 block text-[13px] text-[#4d4942]">
-              {sortLabel}
-              {activeFilterCount > 0 ? ` ／ 絞り込み ${activeFilterCount}件` : ''}
-            </span>
-          </span>
-          <span className="shrink-0 text-[18px] leading-none text-[#4d4942]" aria-hidden="true">
-            {filtersOpen ? '−' : '+'}
-          </span>
-        </button>
-      </div>
+      {!filtersOpen ? (
+        <div className="sticky top-16 z-30 -mx-6 bg-lab-bg px-6 py-2 lg:hidden">
+          {renderFilterToggle()}
+        </div>
+      ) : null}
 
       <section className="grid gap-8 py-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-hidden">
+        <aside
+          className={`${
+            filtersOpen
+              ? 'fixed inset-x-0 top-16 bottom-0 z-[45] flex flex-col bg-lab-bg'
+              : 'hidden'
+          } lg:sticky lg:top-20 lg:z-auto lg:flex lg:max-h-[calc(100dvh-6rem)] lg:flex-col lg:gap-6 lg:self-start lg:overflow-hidden lg:bg-transparent`}
+        >
+          <div className="shrink-0 border-b border-[#161513]/12 px-6 py-2 lg:hidden">
+            {renderFilterToggle()}
+          </div>
           <div
             id="covers-filters"
-            className={`${filtersOpen ? 'flex' : 'hidden'} flex-col gap-6 lg:flex lg:min-h-0 lg:flex-1 lg:overflow-hidden`}
+            className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-6 py-4 lg:flex lg:overflow-hidden lg:px-0 lg:py-0"
           >
           <label className="block lg:hidden">
             <span className="mb-2 block text-[12px] font-bold tracking-[0.16em] text-[#8a8478]">並び替え</span>
@@ -363,15 +388,8 @@ const Covers = () => {
                 </button>
               ) : null}
             </div>
-            <input
-              type="search"
-              value={artistQuery}
-              onChange={(event) => setArtistQuery(event.target.value)}
-              placeholder="アーティストを絞り込む"
-              className="mb-3 w-full border border-[#161513]/18 bg-[#f7f4ec] px-3 py-2 text-[13px] outline-none focus:border-[#161513]"
-            />
-            <ul className="max-h-[calc(100dvh-6rem)] space-y-2 overflow-x-hidden overflow-y-auto py-0.5 pl-1 pr-3 lg:max-h-none lg:min-h-0 lg:flex-1">
-              {visibleArtists.map((item) => (
+            <ul className="space-y-2 overflow-x-hidden py-0.5 pl-1 pr-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+              {artistOptions.map((item) => (
                 <li key={item.name}>
                   <label className="flex cursor-pointer items-center gap-2 text-[14px]">
                     <input

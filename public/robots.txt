@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://airona-lab.com/sitemap.xml
