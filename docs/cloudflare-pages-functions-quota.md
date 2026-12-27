@@ -50,6 +50,8 @@ Functions を通してはいけないもの:
 
 `/tabbeast/*` をディレクトリごと除外してはいけない。`/tabbeast/contact` などの HTML まで middleware を通らなくなる。除外するのは `/tabbeast/*.png` のような静的ファイルだけ。
 
+ページと同じ名前のディレクトリも同じ。`/equipments/*` は `/equipments` ページ自体にも一致し、使用機材リストのタイトルが出なくなった。`/equipments/*.webp` のように拡張子付きで除外する。
+
 `/*.json` を除外してよい。このサイトの API は `/api/commerce/me` のように拡張子なしなので、`.json` 除外で API は止まらない。`/sitemap.xml` は middleware が生成するので、`/*.xml` は除外しない。
 
 `functions/_middleware.js` を残す場合、`public/_routes.json` は必須。middleware を消して自動生成に戻すと、対象は再び `/api/*` と `/app/*` だけになる。SEO 用のタイトル書き換えは動かなくなる。

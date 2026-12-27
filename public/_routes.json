@@ -4,7 +4,9 @@
   "exclude": [
     "/assets/*",
     "/audio/*",
-    "/equipments/*",
+    "/equipments/*.jpg",
+    "/equipments/*.svg",
+    "/equipments/*.webp",
     "/minecraft-portfolio/*",
     "/monsterhunter/*",
     "/tabbeast/*.gif",
