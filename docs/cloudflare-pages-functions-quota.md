@@ -52,13 +52,15 @@ Functions を通してはいけないもの:
 
 ページと同じ名前のディレクトリも同じ。`/equipments/*` は `/equipments` ページ自体にも一致し、使用機材リストのタイトルが出なくなった。`/equipments/*.webp` のように拡張子付きで除外する。
 
-`/*.json` を除外してよい。このサイトの API は `/api/commerce/me` のように拡張子なしなので、`.json` 除外で API は止まらない。`/sitemap.xml` は middleware が生成するので、`/*.xml` は除外しない。
+**`/*.js` や `/*.json` のような直下の拡張子ルールは使わない。** `_routes.json` の `*` は `/` をまたいで一致するので、`/*.js` は `/app/assets/index-xxx.js` にも一致する。12/27 にこれで `/app/` の TABbeast 本体（R2 から Functions 経由で配信）の JS/CSS がサイトの HTML になり、ログイン後の TABbeast が開けなくなった。直下のファイルは `/covers.json`、`/Title.svg` のようにファイル名で 1 つずつ書く。`/app/*` と `/api/*` に一致しうるルールは置かない。
+
+`/sitemap.xml` は middleware が生成するので除外しない。
 
 `functions/_middleware.js` を残す場合、`public/_routes.json` は必須。middleware を消して自動生成に戻すと、対象は再び `/api/*` と `/app/*` だけになる。SEO 用のタイトル書き換えは動かなくなる。
 
 ## 静的ファイルを増やしたとき
 
-`public/` に新しいディレクトリや拡張子を足したら、`public/_routes.json` の `exclude` も更新する。拡張子ルール（`/*.png` など）で拾えないパスは、ディレクトリかファイル名を明示する。
+`public/` に新しいディレクトリやファイルを足したら、`public/_routes.json` の `exclude` も更新する。直下のファイルはファイル名、サブディレクトリは `/dir/*`（ページと同名なら `/dir/*.png` のように拡張子付き）で書く。書き忘れても Functions を通って枠を使うだけで、表示は壊れない。
 
 確認:
 
@@ -66,6 +68,7 @@ Functions を通してはいけないもの:
 2. `npx wrangler pages dev dist` で `/minigames` の HTML `<title>` がページ固有になっている
 3. `/sitemap.xml` が XML、`/api/commerce/health` が JSON
 4. `/assets/` の JS、`/covers.json`、`/monsterhunter/1.png` が正しい Content-Type で返る
+5. 未ログインで `/app/assets/x.js` が `/mypage` への 302 になる（HTML の 200 なら `/app/` が Functions を通っていない）
 
 本番反映後は、Cloudflare ダッシュボードの **Workers & Pages → aironalab → メトリクス** で Functions のリクエスト数を見る。HTML 閲覧に対して件数が桁違いに増えていたら、静的ファイルがまた Functions を通っている。
 

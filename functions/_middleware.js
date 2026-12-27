@@ -126,6 +126,7 @@ export async function onRequest(context) {
   if (
     context.request.method !== 'GET' && context.request.method !== 'HEAD'
     || pathname.startsWith('/api/')
+    || pathname === '/app'
     || pathname.startsWith('/app/')
     || isStaticAsset(pathname)
   ) {
