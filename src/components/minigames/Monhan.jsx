@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import Timer from '../assets/Timer';
 import RankingAddButton from '../assets/RankingAddButton';
 import QuizPageNav from '../assets/QuizPageNav';
+import RecommendedGames from '../assets/RecommendedGames';
 import { useSpaceStartRetry } from '../assets/useSpaceStartRetry';
 import { useQuizLeaveGuard } from '../assets/useQuizLeaveGuard';
 
@@ -430,6 +431,8 @@ const Monhan = () => {
       </div>
 
       <p className="text-xs text-slate-500">本ページは個人による非公式のファンコンテンツです。使用されているモンスター名や画像等の著作権は、株式会社カプコンに帰属します。 </p>
+
+      <RecommendedGames currentPath="/monhan" />
 
       {/* 全問正解お祝いモーダル */}
       {showModal && (

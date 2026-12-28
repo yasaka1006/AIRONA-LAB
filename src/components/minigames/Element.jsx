@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import Timer from '../assets/Timer';
 import RankingAddButton from '../assets/RankingAddButton';
 import QuizPageNav from '../assets/QuizPageNav';
+import RecommendedGames from '../assets/RecommendedGames';
 import { useSpaceStartRetry } from '../assets/useSpaceStartRetry';
 import { useQuizLeaveGuard } from '../assets/useQuizLeaveGuard';
 
@@ -510,6 +511,8 @@ const Element = () => {
           ・繰り返しプレイすることで記憶が定着し全問正解に近づきます。頑張ってください！
         </p>
       </div>
+
+      <RecommendedGames currentPath="/element" />
 
       {/* 完了モーダル */}
       {showModal && (

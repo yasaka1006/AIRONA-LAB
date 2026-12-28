@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import prefectures from './minigames/data/index.json';
 import worldSvg from './minigames/maps/world.svg?raw';
 import japanSvg from './minigames/maps/japan.svg?raw';
-
-const prefMapLoaders = import.meta.glob('./minigames/maps/*.svg', { query: '?raw', import: 'default' });
+import { PrefMapThumb } from './assets/PrefMapThumb';
+import { uniquifySvgIds } from './assets/uniquifySvgIds';
 
 const REGION_LABELS = {
   hokkaido: '北海道',
@@ -42,13 +42,6 @@ const featuredGames = [
 
 const prefByName = new Map(prefectures.map((pref) => [pref.name, pref]));
 
-function uniquifySvgIds(markup, prefix) {
-  return markup
-    .replace(/\sid="([^"]+)"/g, ` id="${prefix}-$1"`)
-    .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`)
-    .replace(/(?:xlink:)?href="#([^"]+)"/g, (match, id) => match.replace(`#${id}`, `#${prefix}-${id}`));
-}
-
 function MapThumb({ markup, prefix, className, fit = 'meet' }) {
   const html = useMemo(() => {
     const unique = uniquifySvgIds(markup, prefix);
@@ -60,64 +53,6 @@ function MapThumb({ markup, prefix, className, fit = 'meet' }) {
   return (
     <div
       className={`game-map-thumb game-map-thumb--${prefix.replace('thumb-', '')} ${className || ''}`}
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-}
-
-function PrefMapThumb({ slug }) {
-  const hostRef = useRef(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const [markup, setMarkup] = useState('');
-
-  useEffect(() => {
-    setShouldLoad(false);
-    setMarkup('');
-  }, [slug]);
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '240px' },
-    );
-    observer.observe(host);
-    return () => observer.disconnect();
-  }, [slug]);
-
-  useEffect(() => {
-    if (!shouldLoad) return undefined;
-    const loader = prefMapLoaders[`./minigames/maps/${slug}.svg`];
-    if (!loader) return undefined;
-    let cancelled = false;
-    loader().then((mod) => {
-      if (!cancelled) setMarkup(typeof mod === 'string' ? mod : mod.default);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [shouldLoad, slug]);
-
-  const html = useMemo(
-    () => (markup ? uniquifySvgIds(markup, `pref-${slug}`) : ''),
-    [markup, slug],
-  );
-
-  return (
-    <div
-      ref={hostRef}
-      className="pref-map-thumb h-full w-full"
       aria-hidden="true"
       dangerouslySetInnerHTML={{ __html: html }}
     />
@@ -348,7 +283,7 @@ const Minigames = () => {
             {hoveredPref ? (
               <div className="japan-pref-detail">
                 <div className="aspect-[16/9] w-full overflow-hidden bg-[#CAEEFB]">
-                  <PrefMapThumb slug={hoveredPref.slug} />
+                  <PrefMapThumb key={hoveredPref.slug} slug={hoveredPref.slug} />
                 </div>
                 <div className="japan-pref-detail-body">
                   <p className="japan-pref-detail-region tracking-[0.16em] text-[#8a8478]">

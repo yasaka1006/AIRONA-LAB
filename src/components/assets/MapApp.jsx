@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import RankingAddButton from './RankingAddButton';
 import QuizPageNav from './QuizPageNav';
+import RecommendedGames from './RecommendedGames';
 import { useSpaceStartRetry } from './useSpaceStartRetry';
 import { useQuizLeaveGuard } from './useQuizLeaveGuard';
 
@@ -29,6 +30,10 @@ const mapPanBounds = (wrapper, scale) => {
     const y = axis(wrapper.clientHeight, contentHeight * scale);
     return { minX: x.min, maxX: x.max, minY: y.min, maxY: y.max };
 };
+
+// フォントはサイズごとに字形を作り直すので、ズーム中の文字サイズは 2% 刻みにそろえて使い回す
+const LABEL_FONT_STEP = Math.log(1.02);
+const snapLabelFontSize = (size) => Math.exp(Math.round(Math.log(size) / LABEL_FONT_STEP) * LABEL_FONT_STEP);
 
 const MapSvgHost = React.memo(({ svgMarkup }) => (
     <div className="map-svg-host h-full w-full [&>svg]:block [&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svgMarkup }} />
@@ -449,6 +454,47 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
         setShowSurrenderModal(false);
     };
 
+    const visibleDistrictRatio = (paths, viewRect) => {
+        const isOnScreen = (x, y) => x >= viewRect.left && x <= viewRect.right && y >= viewRect.top && y <= viewRect.bottom;
+        const steps = 10;
+        let total = 0;
+        let visible = 0;
+        paths.forEach((path) => {
+            let box;
+            try {
+                box = path.getBBox();
+            } catch {
+                return;
+            }
+            const ctm = path.getScreenCTM();
+            if (!ctm || !(box.width > 0 && box.height > 0)) return;
+            const cellArea = (box.width * box.height) / (steps * steps);
+            const point = path.ownerSVGElement.createSVGPoint();
+            for (let ix = 0; ix < steps; ix++) {
+                for (let iy = 0; iy < steps; iy++) {
+                    point.x = box.x + (box.width * (ix + 0.5)) / steps;
+                    point.y = box.y + (box.height * (iy + 0.5)) / steps;
+                    if (!path.isPointInFill(point)) continue;
+                    total += cellArea;
+                    const screen = point.matrixTransform(ctm);
+                    if (isOnScreen(screen.x, screen.y)) visible += cellArea;
+                }
+            }
+        });
+        if (total > 0) return visible / total;
+
+        let boxArea = 0;
+        let boxVisible = 0;
+        paths.forEach((path) => {
+            const rect = path.getBoundingClientRect();
+            const width = Math.min(rect.right, viewRect.right) - Math.max(rect.left, viewRect.left);
+            const height = Math.min(rect.bottom, viewRect.bottom) - Math.max(rect.top, viewRect.top);
+            boxArea += rect.width * rect.height;
+            if (width > 0 && height > 0) boxVisible += width * height;
+        });
+        return boxArea > 0 ? boxVisible / boxArea : 0;
+    };
+
     const panToDistrict = (districtId) => {
         const api = transformRef.current;
         const wrapper = containerRef.current?.querySelector('.react-transform-wrapper');
@@ -471,11 +517,13 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             ? { x: focusBox.x + focusBox.width / 2, y: focusBox.y + focusBox.height / 2 }
             : (parts.label || { x: focusBox.x + focusBox.width / 2, y: focusBox.y + focusBox.height / 2 });
 
+        const wrapperRect = wrapper.getBoundingClientRect();
+        if (visibleDistrictRatio(parts.paths, wrapperRect) >= 0.1) return;
+
         const point = svgElement.createSVGPoint();
         point.x = anchor.x;
         point.y = anchor.y;
         const screen = point.matrixTransform(ctm);
-        const wrapperRect = wrapper.getBoundingClientRect();
         const contentX = (screen.x - wrapperRect.left - positionX) / scale;
         const contentY = (screen.y - wrapperRect.top - positionY) / scale;
         const bounds = mapPanBounds(wrapper, scale);
@@ -812,7 +860,8 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             return Array.from(group.querySelectorAll('path')).find(isIslandMarkerPath) || null;
         };
 
-        const islandMarkerForText = (textElement) => {
+        const islandMarkerCache = new Map();
+        const findIslandMarkerForText = (textElement) => {
             const key = textElement?.dataset.districtKey;
             if (key) {
                 const lifted = svgElement.querySelector(`#quiz-markers path[data-district-key="${CSS.escape(key)}"]`);
@@ -820,6 +869,15 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             }
             const group = key ? svgElement.querySelector(`#${CSS.escape(key)}`) : textElement?.parentElement;
             return islandMarkerInGroup(group);
+        };
+        const islandMarkerForText = (textElement) => {
+            if (!textElement) return findIslandMarkerForText(textElement);
+            const key = textElement.dataset.districtKey;
+            const cached = islandMarkerCache.get(textElement);
+            if (cached && cached.key === key) return cached.marker;
+            const marker = findIslandMarkerForText(textElement);
+            islandMarkerCache.set(textElement, { key, marker });
+            return marker;
         };
 
         const shouldHideSmallWorldLabel = (textElement) => {
@@ -841,7 +899,8 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             const scale = Math.max(1, mapScale);
             const exponent = gameid === 'world' ? 0.9 : 0.58;
             const minScreen = gameid === 'world' ? 9.2 : 11;
-            const size = Math.min(base, Math.max(minScreen / scale, base / Math.pow(scale, exponent)));
+            const fitted = Math.min(base, Math.max(minScreen / scale, base / Math.pow(scale, exponent)));
+            const size = gameid === 'world' || fitted >= base ? fitted : snapLabelFontSize(fitted);
             textElement.setAttribute('font-size', size.toFixed(2));
             textElement.dataset.labelFontSize = size.toFixed(2);
         };
@@ -1039,11 +1098,9 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             textElement.dataset.dy = '0';
         };
 
-        const applyLabelOffset = (textElement, dx, dy) => {
-            rememberLabelOrigin(textElement);
-            const origin = JSON.parse(textElement.dataset.origin);
-            textElement.dataset.dx = String(dx);
-            textElement.dataset.dy = String(dy);
+        let deferredLabels = null;
+
+        const writeLabelOffset = (textElement, origin, dx, dy) => {
             if (dx === 0 && dy === 0) {
                 if (origin.x != null) textElement.setAttribute('x', origin.x);
                 if (origin.y != null) textElement.setAttribute('y', origin.y);
@@ -1060,33 +1117,97 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             }
         };
 
+        const applyLabelOffset = (textElement, dx, dy) => {
+            rememberLabelOrigin(textElement);
+            textElement.dataset.dx = String(dx);
+            textElement.dataset.dy = String(dy);
+            if (deferredLabels) {
+                deferredLabels.add(textElement);
+                return;
+            }
+            writeLabelOffset(textElement, JSON.parse(textElement.dataset.origin), dx, dy);
+        };
+
+        // isPointInFill はレイアウトを確定させるので、重なり解消の途中では DOM に書かずに位置を計算だけで持つ
+        const beginDeferredLabelWrites = () => {
+            deferredLabels = new Set();
+        };
+
+        const flushDeferredLabelWrites = () => {
+            const labels = deferredLabels;
+            deferredLabels = null;
+            labels?.forEach((textElement) => {
+                writeLabelOffset(
+                    textElement,
+                    JSON.parse(textElement.dataset.origin),
+                    Number(textElement.dataset.dx),
+                    Number(textElement.dataset.dy),
+                );
+            });
+        };
+
+        const labelPosition = (textElement) => {
+            if (deferredLabels?.has(textElement)) {
+                const origin = JSON.parse(textElement.dataset.origin);
+                if (origin.x != null && origin.y != null) {
+                    return {
+                        x: Number(origin.x) + Number(textElement.dataset.dx),
+                        y: Number(origin.y) + Number(textElement.dataset.dy),
+                    };
+                }
+            }
+            return {
+                x: Number(textElement.getAttribute('x')),
+                y: Number(textElement.getAttribute('y')),
+            };
+        };
+
         const readLabelBox = (text) => {
             const box = text.getBBox();
             return { x: box.x, y: box.y, width: box.width, height: box.height };
         };
 
+        const countryPathsCache = new Map();
         const countryPathsForLabel = (textElement, fillsOnly = false) => {
             const key = textElement?.dataset.districtKey;
-            const group = key ? svgElement.querySelector(`#${CSS.escape(key)}`) : null;
+            if (!key) return [];
+            const cacheKey = `${key}|${fillsOnly ? 1 : 0}`;
+            const cached = countryPathsCache.get(cacheKey);
+            if (cached) return cached;
+            const group = svgElement.querySelector(`#${CSS.escape(key)}`);
             if (!group) return [];
             const paths = Array.from(group.querySelectorAll('path'));
-            if (!fillsOnly) return paths;
-            const fills = paths.filter((path) => !(path.getAttribute('d') || '').includes('a'));
-            return fills.length ? fills : paths;
+            const fills = fillsOnly ? paths.filter((path) => !(path.getAttribute('d') || '').includes('a')) : paths;
+            const result = fills.length ? fills : paths;
+            countryPathsCache.set(cacheKey, result);
+            return result;
         };
 
-        const pointInCountry = (paths, x, y) => {
+        const pathBoxCache = new WeakMap();
+        const pathContainsPoint = (path, x, y) => {
+            if (!pathBoxCache.has(path)) {
+                let box = null;
+                try {
+                    box = path.getBBox();
+                } catch {
+                    box = null;
+                }
+                pathBoxCache.set(path, box);
+            }
+            const box = pathBoxCache.get(path);
+            if (box && (x < box.x || y < box.y || x > box.x + box.width || y > box.y + box.height)) return false;
             const point = svgElement.createSVGPoint();
             point.x = x;
             point.y = y;
-            return paths.some((path) => path.isPointInFill(point));
+            return path.isPointInFill(point);
         };
+
+        const pointInCountry = (paths, x, y) => paths.some((path) => pathContainsPoint(path, x, y));
 
         const labelAnchorInsideCountry = (textElement) => {
             const marker = islandMarkerForText(textElement);
             if (marker) {
-                const x = Number(textElement.getAttribute('x'));
-                const y = Number(textElement.getAttribute('y'));
+                const { x, y } = labelPosition(textElement);
                 const cx = Number(marker.dataset.baseCx);
                 const cy = Number(marker.dataset.baseCy);
                 if (![x, y, cx, cy].every(Number.isFinite)) return true;
@@ -1096,8 +1217,7 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
             }
             const paths = countryPathsForLabel(textElement);
             if (!paths.length) return true;
-            const x = Number(textElement.getAttribute('x'));
-            const y = Number(textElement.getAttribute('y'));
+            const { x, y } = labelPosition(textElement);
             if (!Number.isFinite(x) || !Number.isFinite(y)) return true;
             if (pointInCountry(paths, x, y)) return true;
             return [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([dx, dy]) => pointInCountry(paths, x + dx, y + dy));
@@ -1158,6 +1278,7 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
                 return index;
             };
 
+            beginDeferredLabelWrites();
             for (let iter = 0; iter < 80; iter++) {
                 const index = buildIndex();
                 const seen = new Set();
@@ -1202,12 +1323,20 @@ const MapAppGame = ({ allDistricts, svgMarkup, gameTitle, gameid, isWide }) => {
                                 x: boxes[j].x + (Number(texts[j].dataset.dx || 0) - bDx),
                                 y: boxes[j].y + (Number(texts[j].dataset.dy || 0) - bDy),
                             };
-                            moved = true;
+                            if (
+                                Number(texts[i].dataset.dx || 0) !== aDx
+                                || Number(texts[i].dataset.dy || 0) !== aDy
+                                || Number(texts[j].dataset.dx || 0) !== bDx
+                                || Number(texts[j].dataset.dy || 0) !== bDy
+                            ) {
+                                moved = true;
+                            }
                         }
                     }
                 }
                 if (!moved) break;
             }
+            flushDeferredLabelWrites();
         };
 
         const worldLabelsCollide = (boxA, boxB, minGap) => {
@@ -1838,6 +1967,7 @@ const MapApp = ({ slug }) => {
             {credit ? (
                 <p className="mb-4 text-center text-[11px] text-[#4d4942]">{credit}</p>
             ) : null}
+            <RecommendedGames key={slug} currentPath={`/${slug}`} />
         </>
     );
 };

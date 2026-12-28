@@ -402,6 +402,9 @@ const neighborMarkup = neighborFeatures
   })
   .join('\n');
 
+// 面積はあるが島が細くて見つけにくい国にも丸を付ける
+const FORCE_ISLAND_MARKER = new Set(['SLB']);
+
 const quizMarkup = quizFeatures
   .map((feature) => {
     const country = byNe.get(feature.properties.ADM0_A3);
@@ -409,7 +412,7 @@ const quizMarkup = quizFeatures
     const labelPoint = interiorPoint(feature) || toPath.centroid(largestPolygon(feature));
     const [cx, cy] = labelPoint;
     const area = featureArea(feature);
-    const marker = area < 18 ? `<path d="${circlePath(cx, cy, area < 6 ? 4.2 : 3.4)}" fill="#e2e8f0" stroke="#FFFFFF" stroke-width="1" fill-rule="evenodd"/>` : '';
+    const marker = area < 18 || FORCE_ISLAND_MARKER.has(country.ne) ? `<path d="${circlePath(cx, cy, area < 6 ? 4.2 : 3.4)}" fill="#e2e8f0" stroke="#FFFFFF" stroke-width="1" fill-rule="evenodd"/>` : '';
     const fontSize = 13;
     return `<g id="g-${country.ne}" data-area="${area.toFixed(1)}">
 <path d="${d}" fill="#e2e8f0" stroke="#FFFFFF" stroke-width="0.7" fill-rule="evenodd"/>
