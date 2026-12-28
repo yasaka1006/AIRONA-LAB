@@ -14,9 +14,39 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://accounts.google.com https://*.google.com https://api.stripe.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://hooks.stripe.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com https://checkout.stripe.com",
 };
+
+const AD_HOSTS = 'https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google';
+
+// AdSense は読み込み先のドメインが固定でないため、許可リストではなく nonce と strict-dynamic で許可する
+function contentSecurityPolicy(nonce) {
+  return [
+    "default-src 'self'",
+    `script-src 'nonce-${nonce}' 'strict-dynamic' 'self' https: 'unsafe-inline'`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https:",
+    "media-src 'self' blob: https:",
+    `connect-src 'self' https://accounts.google.com https://*.google.com https://api.stripe.com https://csi.gstatic.com ${AD_HOSTS}`,
+    `frame-src https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com https://hooks.stripe.com https://www.google.com ${AD_HOSTS}`,
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://accounts.google.com https://checkout.stripe.com",
+  ].join('; ');
+}
+
+function createNonce() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes));
+}
+
+function applyNonce(html, nonce) {
+  return html
+    .replace(/<script\b/g, `<script nonce="${nonce}"`)
+    .replace(/<link rel="modulepreload"/g, `<link rel="modulepreload" nonce="${nonce}"`);
+}
 
 function escapeHtml(value) {
   return String(value)
@@ -134,13 +164,15 @@ export async function onRequest(context) {
   }
 
   const assetResponse = await context.env.ASSETS.fetch(new URL('/index.html', url.origin));
-  const html = applyHtmlMeta(await assetResponse.text(), canonicalPath(pathname));
+  const nonce = createNonce();
+  const html = applyNonce(applyHtmlMeta(await assetResponse.text(), canonicalPath(pathname)), nonce);
   const headers = new Headers(assetResponse.headers);
   headers.set('content-type', 'text/html; charset=utf-8');
   headers.set('cache-control', 'public, max-age=0, must-revalidate');
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     headers.set(key, value);
   }
+  headers.set('Content-Security-Policy', contentSecurityPolicy(nonce));
 
   return new Response(html, {
     status: 200,

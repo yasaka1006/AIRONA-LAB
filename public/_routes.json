@@ -15,6 +15,7 @@
     "/tabbeast/*.svg",
     "/tabbeast/*.SVG",
     "/thumbnail/*",
+    "/ads.txt",
     "/covers.json",
     "/robots.txt",
     "/title-icon.svg",

@@ -77,7 +77,15 @@ const RecommendedGames = ({ currentPath }) => {
 
   return (
     <section className="bg-white mt-4 mb-4 py-5 px-2 md:px-5 rounded-xl shadow-lg">
-      <h3 className="lg:text-xl text-md font-extrabold text-slate-800 text-center">おすすめ</h3>
+      <div className="relative flex items-center justify-center">
+        <h3 className="lg:text-xl text-md font-extrabold text-slate-800 text-center">おすすめ</h3>
+        <Link
+          to="/minigames"
+          className="absolute right-1 inline-flex items-center border border-[#161513]/25 bg-[#f7f4ec] px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#161513] transition-colors hover:border-[#161513]/55 hover:bg-lab-bg md:right-0 md:px-3 md:py-1.5 md:text-[12px]"
+        >
+          すべて見る
+        </Link>
+      </div>
       <div className="relative mt-4">
         <ArrowButton direction={-1} onClick={() => scrollPage(-1)} hidden={edges.start} />
         <div
